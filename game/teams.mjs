@@ -36,6 +36,10 @@ export const TEAMS = [
   },
 ];
 
+/** The building was drawn at the left edge. This moves it to the middle. */
+export const WORLD_X = 38;
+for (const team of TEAMS) for (const p of [team.from, team.press, ...team.room]) p[0] += WORLD_X;
+
 export const teamById = Object.fromEntries(TEAMS.map((t) => [t.id, t]));
 
 const centre = (room) => room.reduce(([a, b], [x, y]) => [a + x / room.length, b + y / room.length], [0, 0]);

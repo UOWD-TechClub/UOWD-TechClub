@@ -1,15 +1,25 @@
 // Writes the README's pictures into assets/. Run: node scripts/build.mjs
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { FRESH, renderScene } from "../game/scene.mjs";
+import { renderAbout } from "./about.mjs";
 import { art, fonts, root } from "./kit.mjs";
 
 const kit = { art, fonts };
 mkdirSync(`${root}assets`, { recursive: true });
 
+// GitHub keeps a picture for five minutes. A new version in its address shows it at once.
+let readme = readFileSync(`${root}README.md`, "utf8");
+
 const save = (name, picture) => {
   writeFileSync(`${root}assets/${name}.svg`, picture);
+  const version = createHash("sha256").update(picture).digest("hex").slice(0, 8);
+  readme = readme.replace(new RegExp(`assets/${name}\\.svg(\\?v=\\w+)?`, "g"), `assets/${name}.svg?v=${version}`);
   console.log(`${name}.svg`, `${Math.round(picture.length / 1024)} KB`);
 };
 
 save("hq", renderScene(FRESH, kit));
+save("about", renderAbout(kit));
+
+writeFileSync(`${root}README.md`, readme);

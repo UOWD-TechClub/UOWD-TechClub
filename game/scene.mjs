@@ -2,8 +2,9 @@
 // Worker can draw it on every page view and the build can save a still copy.
 
 import { C, FLIP_CSS, FLIP_MOTION, chamfer, image, logo, n, random, sprite, svg, text, textWidth } from "../scripts/lib.mjs";
+import { FOLK, PATH_CSS, PATH_MOTION, journey, pace, road, side, traveller, walkerSprites } from "../scripts/path.mjs";
 import { ROOM_CSS, ROOM_MOTION, ROOM_SPRITES, renderRooms, roomDefs } from "./rooms.mjs";
-import { bossName, teamById } from "./teams.mjs";
+import { WORLD_X, bossName, teamById } from "./teams.mjs";
 
 const SW = 1536, SH = 1024, CELL = SW / 36;
 const PLATE_Y = 270;
@@ -13,14 +14,14 @@ const LOOP = 14;
 const BIG = 0.7;
 const pct = (s) => `${n((s / LOOP) * 100)}%`;
 
-const SPRITES = [...ROOM_SPRITES, "rocket-fly", "rubble1", "rubble2", "rubble3", "walker1", "walker2"];
+const SPRITES = [...ROOM_SPRITES, "rocket-fly", "rubble1", "rubble2", "rubble3", ...walkerSprites(FOLK), "walker4", "walker5"];
 
 /** The bug's pieces: where each sits in its 1536 x 1024 drawing, and the joint it turns on. */
 const BUG = {
   body: [440, 138], eyes: [496, 460],
   "ant-l": [416, 32, 557, 400], "ant-r": [600, 32, 653, 405],
-  "leg-1": [38, 450, 485, 575], "leg-2": [338, 660, 505, 682], "leg-3": [582, 646, 800, 690, 0.87],
-  "leg-4": [950, 630, 1005, 690], "leg-5": [1234, 590, 1300, 650],
+  "leg-1": [38, 450, 485, 575], "leg-2": [338, 660, 505, 682], "leg-3": [582, 646, 800, 690, 0.83],
+  "leg-4": [950, 630, 1005, 690, 1.24], "leg-5": [1234, 590, 1300, 650, 0.93],
 };
 const BUG_AT = { x: 637, y: -3, k: 0.38, skew: 6 };
 const onBug = (x, y) => [BUG_AT.x + BUG_AT.k * x, BUG_AT.y + BUG_AT.k * y + Math.tan((BUG_AT.skew * Math.PI) / 180) * BUG_AT.k * x];
@@ -45,7 +46,7 @@ ${leg("leg-2")}${part("ant-l", "sway")}${part("ant-r", "sway", "animation-delay:
 }
 
 /** What each stamp does to the wall: chips drop from under the foot, and dust puffs out. */
-const FEET = { "leg-1": onBug(113, 938), "leg-3": onBug(655, 690 + 312 * 0.87), "leg-4": onBug(1060, 962), "leg-5": onBug(1395, 955) };
+const FEET = { "leg-1": onBug(113, 938), "leg-3": onBug(655, 690 + 312 * 0.83), "leg-4": onBug(1060, 690 + 272 * 1.24), "leg-5": onBug(1395, 650 + 305 * 0.93) };
 function stamps(art) {
   return Object.entries(FEET).map(([id, [x, y]], f) => {
     const [every, begin] = STAMP[id], when = `animation-duration:${every}s;animation-delay:${n(every * LANDS - begin - every)}s`;
@@ -165,34 +166,49 @@ function backdrop() {
 ${lit.map(([c, r], i) => cell(c, r, "cell", i % 3 ? "#d3defc" : C.sky)).join("")}${solid.map(([c, r]) => `<rect x="${n(c * CELL)}" y="${n(r * CELL)}" width="${n(CELL + 0.4)}" height="${n(CELL + 0.4)}" fill="${C.cobalt}"/>`).join("")}${loose.map(([c, r]) => cell(c, r, "loose", C.cobalt)).join("")}`;
 }
 
-/**
- * Someone walking up and down in front of the building. The legs swing from the
- * hip, and the pace is set by the length of the step, so the feet don't slide.
- */
-const LEG = 26, SWING = 27, WALK = 0.66;
+/** Two students strolling up and down in front of the building. */
 const STROLLERS = [
-  { id: "walker1", hip: [28.6, 74], step: 0.72, start: 890, slope: 0.096, begin: -6 },
-  { id: "walker2", hip: [25.8, 78], step: 0.84, start: 902, slope: 0.09, begin: -41 },
+  { id: "walker4", step: 0.72, start: 890, slope: 0.096, begin: -6 },
+  { id: "walker5", step: 0.84, start: 902, slope: 0.09, begin: -41 },
 ];
-const X0 = 96, X1 = 1176;
+const X0 = 96, X1 = 1176, TALL = 0.7;
 
-function strollers() {
-  const leg = (cls, fill, step, late) => `<g class="${cls}" style="animation-duration:${step}s;animation-delay:${n(late ? -step / 2 : 0)}s"><path d="M-8 -4H8V19H-8Z" fill="${C.navy}"/><path d="M-5 -4H5V17H-5Z" fill="${fill}"/><path d="M-8 18H9L12 21V${LEG}H-8Z" fill="#050d36"/></g>`;
-  return STROLLERS.map(({ id, hip, step }) => `<g class="${id}"><g transform="scale(${WALK})"><ellipse cx="2" cy="0" rx="26" ry="6" fill="${C.navy}" fill-opacity=".45"/><g class="bob" style="animation-duration:${n(step / 2)}s"><g transform="translate(0 ${-LEG})">${leg("leg", "#0b36b4", step, true)}${leg("leg", C.cobalt, step, false)}</g><use href="#${id}" x="${-hip[0]}" y="${-LEG - hip[1]}"/></g></g></g>`).join("");
+const strollers = () => STROLLERS.map(({ id, step }) => `<g class="${id}"><g transform="scale(${TALL})">${side(id, step)}</g></g>`).join("");
+
+const strollMotion = () => STROLLERS.map(({ id, step, start, slope, begin }) => {
+  const at = (x, turn) => `transform:translate(${x}px,${n(start + (x - X0) * slope)}px) scaleX(${turn})`;
+  return `@keyframes ${id}{0%{${at(X0, 1)}}49.8%{${at(X1, 1)}}50%{${at(X1, -1)}}99.8%{${at(X0, -1)}}100%{${at(X0, 1)}}}.${id}{animation:${id} ${n(((X1 - X0) / (pace(step) * TALL)) * 2)}s linear ${begin}s infinite}`;
+}).join("");
+
+/**
+ * The way out: doors that slide open, two steps down, and the start of the
+ * path. Every 14 seconds someone leaves, and the next picture picks them up as
+ * they cross the bottom edge.
+ */
+const K = SW / 846, DOOR = [[544, 867], [656, 878], [656, 935], [544, 924]], STEP = 0.72;
+/** Seconds: when the first person starts, and how long all three take to come round. */
+export const LEAVE = 3.28, ROUND = 42;
+const WAY = [[606, 918], [602, 936], [580.7, SH], [580.7, SH + 78]];
+const wayLength = WAY.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot(x - WAY[i][0], y - WAY[i][1]), 0);
+/** When their feet cross into the next picture. */
+export const CROSSING = LEAVE + (wayLength - 78) / (pace(STEP) * TALL);
+
+/** Up to the threshold they are behind the strollers. After it, in front. */
+const THRESHOLD = 27 / wayLength;
+const leavers = (name) => FOLK.map((who, i) => traveller(name, who, TALL, STEP, n(LEAVE + i * 14 - ROUND))).join("");
+
+function entrance() {
+  const ink = `stroke="#0a1660" stroke-width="5" stroke-linejoin="round"`;
+  const edge = (t, drop, wide) => [[531 - 0.42 * t - wide, 926 + t + drop - wide * 0.095], [669 - 0.42 * t + wide, 939 + t + drop + wide * 0.095]];
+  const slab = (t0, t1, drop, wide) => { const [a, b] = edge(t0, drop, wide), [d, c] = edge(t1, drop, wide); return `${poly([d, c, [c[0], c[1] + 8], [d[0], d[1] + 8]], `fill="#8fb0f5" ${ink}`)}${poly([a, b, c, d], `fill="#fff" ${ink}`)}`; };
+  const panel = (cls, x, dy) => `<g class="${cls}">${poly([[x, 867 + dy], [x + 56, 872.5 + dy], [x + 56, 929.5 + dy], [x, 924 + dy]], `fill="#e6edfd" stroke="#0a1660" stroke-width="4"`)}<path d="M${x + (cls === "door-l" ? 41 : 9)} ${895 + dy}v15" stroke="${C.cobalt}" stroke-width="7"/></g>`;
+  return `${road([[590.5, 939.5], [580.7, 1000], [580.7, SH + 60]], K)}${slab(15, 31, 8, 13)}${slab(0, 15, 0, 5)}
+<g clip-path="url(#door)">${poly(DOOR, `fill="#ffe08a"`)}${poly([[544, 912], [656, 923], [656, 940], [544, 930]], `fill="#f0b93f"`)}${poly([[544, 867], [656, 878], [656, 886], [544, 875]], `fill="#c98d1c"`)}</g>
+<g clip-path="url(#way-out)">${leavers("inside")}</g>
+<g clip-path="url(#door)">${panel("door-l", 544, 0)}${panel("door-r", 600, 5.5)}</g>`;
 }
 
-function strollMotion() {
-  // Two steps cover twice the gap between the feet at full stretch.
-  const stride = 2 * LEG * Math.sin((SWING * Math.PI) / 180) * WALK;
-  return `@keyframes leg{0%{transform:rotate(-${SWING}deg)}50%{transform:rotate(${SWING}deg)}64%{transform:rotate(14deg) scaleY(.8)}82%{transform:rotate(-16deg) scaleY(.82)}100%{transform:rotate(-${SWING}deg)}}.leg{animation:leg .8s linear infinite}
-@keyframes bob{0%,100%{transform:translateY(3px)}50%{transform:none}}.bob{animation:bob .4s ease-in-out infinite}` +
-    STROLLERS.map(({ id, step, start, slope, begin }) => {
-      const at = (x, turn) => `transform:translate(${x}px,${n(start + (x - X0) * slope)}px) scaleX(${turn})`;
-      return `@keyframes ${id}{0%{${at(X0, 1)}}49.8%{${at(X1, 1)}}50%{${at(X1, -1)}}99.8%{${at(X0, -1)}}100%{${at(X0, 1)}}}.${id}{animation:${id} ${n(((X1 - X0) / (stride / (step / 2))) * 2)}s linear ${begin}s infinite}`;
-    }).join("");
-}
-
-const CSS = `${FLIP_CSS}${ROOM_CSS}.room,.shot,.pop,.hurt,.spark,.cell,.chip,.puff{opacity:0}.walker1{transform:translate(330px,909px)}.walker2{transform:translate(1010px,983px)}`;
+const CSS = `${FLIP_CSS}${ROOM_CSS}${PATH_CSS}.room,.shot,.pop,.hurt,.spark,.cell,.chip,.puff{opacity:0}.walker4{transform:translate(330px,912px)}.walker5{transform:translate(1010px,984px)}`;
 
 function motion(hits, killed) {
   const shake = [...hits.map((t) => [t, 9]), [BIG + 0.2, 26]].sort((a, b) => a[0] - b[0]);
@@ -209,7 +225,11 @@ ${ROOM_MOTION}
 @keyframes flinch{0%{transform:none}${flinch}100%{transform:none}}.flinch{animation:flinch ${LOOP}s linear infinite}
 @keyframes cell{0%,100%{opacity:0}40%,60%{opacity:.9}}.cell{animation:cell 5s linear infinite}
 @keyframes loose{0%,45%{opacity:1}55%,90%{opacity:0}100%{opacity:1}}.loose{animation:loose 5s linear infinite}
+${PATH_MOTION}
 ${strollMotion()}
+${[["inside", [0, THRESHOLD]], ["outside", [THRESHOLD, 1]]].map(([name, shown]) => journey(name, WAY, ROUND, wayLength / (pace(STEP) * TALL) / ROUND, shown)).join("")}
+@keyframes door-l{0%,20%,43%,100%{transform:none}24%,38%{transform:translate(-47px,-4.6px)}}.door-l{animation:door-l 14s ease-in-out infinite}
+@keyframes door-r{0%,20%,43%,100%{transform:none}24%,38%{transform:translate(47px,4.6px)}}.door-r{animation:door-r 14s ease-in-out infinite}
 @keyframes chip{0%{transform:none;opacity:1}7%{transform:translate(calc(var(--x)*.35),-7px) rotate(calc(var(--r)*.3));opacity:1}30%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:1}38%,100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}.chip{animation:chip 2s ease-in infinite}
 @keyframes puff{0%{transform:scale(.4);opacity:.95}26%,100%{transform:translate(var(--x),var(--y)) scale(1.6);opacity:0}}.puff{animation:puff 2s ease-out infinite}
 @keyframes room{0%{opacity:1}7%,100%{opacity:0}}.room{animation:room ${LOOP}s linear infinite}
@@ -235,12 +255,13 @@ export const FRESH = { boss: 0, hp: 5000, max: 5000, squashed: 0, top: null, las
 export function renderScene(state, kit) {
   const { art } = kit, fight = skirmish(state.last.team);
   const defs = SPRITES.map((id) => image(id, art[id])).join("") + Object.keys(BUG).map((id) => image(`bug-${id}`, art[`bug-${id}`])).join("") + image("plate", art.plate) +
-    `${roomDefs()}<filter id="white"><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/></filter>`;
+    `${roomDefs()}<clipPath id="door"><polygon points="544,867 656,878 656,935 544,924"/></clipPath><clipPath id="way-out"><path d="M544 867L656 878V929H760V1100H400V924H544Z"/></clipPath><filter id="white"><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/></filter>`;
   const body = `${backdrop()}
-<use href="#plate" y="${PLATE_Y}"/>
+<g transform="translate(${WORLD_X} 0)"><use href="#plate" y="${PLATE_Y}"/>
 ${renderRooms(art)}
-${strollers()}
-${settled(art)}
+${entrance()}
+${strollers()}${leavers("outside")}
+${settled(art)}</g>
 ${stamps(art)}
 <g class="${state.last.killed ? "land" : ""}">${bug()}</g>
 ${fight.body}
