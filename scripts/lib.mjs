@@ -89,6 +89,7 @@ export function grid(w, h, cell, stroke, id = "g") {
  * who ask for less motion get the finished picture, standing still.
  */
 export function svg({ w, h, title, css = "", motion = "", defs = "", body }) {
+  title = title.replaceAll("&", "&amp;");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(w)} ${n(h)}" width="${n(w)}" height="${n(h)}" role="img" aria-label="${title}"><title>${title}</title><style>${css}@media (prefers-reduced-motion:no-preference){${motion}}</style><defs>${defs}</defs>${body}</svg>`;
 }
 

@@ -6,6 +6,7 @@ import { FRESH, renderScene } from "../game/scene.mjs";
 import { renderAbout } from "./about.mjs";
 import { renderCampus } from "./campus.mjs";
 import { art, fonts, root } from "./kit.mjs";
+import { CROSS, WORLDS, renderWorld } from "./worlds.mjs";
 
 const kit = { art, fonts };
 mkdirSync(`${root}assets`, { recursive: true });
@@ -22,6 +23,8 @@ const save = (name, picture) => {
 
 save("hq", renderScene(FRESH, kit));
 save("about", renderAbout(kit));
-save("campus", renderCampus(kit).picture);
+const campus = renderCampus(kit);
+save("campus", campus.picture);
+WORLDS.forEach(({ id }, i) => save(`team-${id}`, renderWorld(i, campus.leaves + i * CROSS, kit)));
 
 writeFileSync(`${root}README.md`, readme);

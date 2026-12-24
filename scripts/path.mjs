@@ -21,20 +21,22 @@ function inset(pts, d) {
 /**
  * Paved stretches, each along its centre line. Corners are cut at 45 degrees,
  * like the logo. Stretches that meet flow into each other, and the last one
- * keeps its paving where they cross. `pads` are paved shapes to join in, and
- * `k` is how many units make one page pixel. The dashes follow `guides`.
+ * keeps its paving where they cross. A stretch can be { points, wide } to
+ * have its own width. `pads` are paved shapes to join in, and `k` is how many
+ * units make one page pixel. The dashes follow `guides`.
  */
-export function road(lines, k = 1, pads = [], guides = lines) {
-  if (!Array.isArray(lines[0][0])) lines = guides = [lines];
-  const track = (pts) => `M${pts.map((q) => q.map(n).join(" ")).join("L")}`, all = lines.map(track).join("");
-  const line = (d, width, colour, extra = "") => `<path d="${d}" stroke="${colour}" stroke-width="${n(width * k)}"${extra}/>`;
+export function road(lines, k = 1, pads = [], guides) {
+  const single = typeof lines[0]?.[0] === "number";
+  const runs = (single ? [lines] : lines).map((l) => (Array.isArray(l) ? { points: l, wide: ROAD } : l));
+  const track = (pts) => `M${pts.map((q) => q.map(n).join(" ")).join("L")}`;
+  const line = (d, width, colour, extra = "") => `<path d="${d}" stroke="${colour}" stroke-width="${n(width * k)}"${extra}/>`, layer = (more, colour) => runs.map((r) => line(track(r.points), r.wide + more, colour)).join("");
   const dash = (on, off) => ` stroke-dasharray="${n(on * k)} ${n(off * k)}"`;
   const pad = (d, colour, edge = "") => (pads.length ? `<path d="${pads.map((q) => `${track(d ? inset(q, d * k) : q)}Z`).join("")}" fill="${colour}"${edge}/>` : "");
   const navy = ` stroke="${NAVY}" stroke-width="${n(7 * k)}"`;
-  return `<g fill="none" stroke-linejoin="bevel"><g transform="translate(0 ${n(6 * k)})">${line(all, ROAD + 7, NAVY)}${pad(0, NAVY, navy)}${line(all, ROAD, "#8fb0f5")}${pad(0, "#8fb0f5")}</g>
-${line(all, ROAD + 7, NAVY)}${pad(0, NAVY, navy)}${line(all, ROAD, "#fff")}${pad(0, "#fff")}${line(all, ROAD - 9, "#c5d5fb")}${pad(4.5, "#c5d5fb")}
-${line(all, ROAD - 13, "#f4f7ff")}${pad(6.5, "#f4f7ff")}${lines.map((pts) => `${line(track(pts), ROAD - 13, "#f4f7ff")}${line(track(pts), ROAD - 13, "#d5e0fc", dash(2, CELL - 2))}`).join("")}${pad(6.5, "#f4f7ff", ` stroke="#f4f7ff" stroke-width="${n(k)}"`)}
-<g class="dash" style="--dash:${n(-2 * CELL * k)}px">${line(guides === lines ? all : guides.map(track).join(""), 4.5, C.cobalt, dash(12, CELL - 12))}</g></g>`;
+  return `<g fill="none" stroke-linejoin="bevel"><g transform="translate(0 ${n(6 * k)})">${layer(7, NAVY)}${pad(0, NAVY, navy)}${layer(0, "#8fb0f5")}${pad(0, "#8fb0f5")}</g>
+${layer(7, NAVY)}${pad(0, NAVY, navy)}${layer(0, "#fff")}${pad(0, "#fff")}${layer(-9, "#c5d5fb")}${pad(4.5, "#c5d5fb")}
+${layer(-13, "#f4f7ff")}${pad(6.5, "#f4f7ff")}${runs.map((r) => `${line(track(r.points), r.wide - 13, "#f4f7ff")}${line(track(r.points), r.wide - 13, "#d5e0fc", dash(2, CELL - 2))}`).join("")}${pad(6.5, "#f4f7ff", ` stroke="#f4f7ff" stroke-width="${n(k)}"`)}
+<g class="dash" style="--dash:${n(-2 * CELL * k)}px">${line((guides ?? runs.map((r) => r.points)).map(track).join(""), 4.5, C.cobalt, dash(12, CELL - 12))}</g></g>`;
 }
 
 /**
@@ -48,6 +50,7 @@ const LEG = 26, SWING = 27;
 
 /** Same person from the side and from the front. */
 export const FOLK = [["walker1", "front1"], ["walker2", "front2"], ["walker3", "front3"]];
+/** The three who join them from the campus. */
 export const STUDENTS = [["walker6", "front4"], ["walker7", "front5"], ["walker8", "front6"]];
 
 export const walkerSprites = (list) => [...new Set(list.flat())].concat("leg-left", "leg-right");
