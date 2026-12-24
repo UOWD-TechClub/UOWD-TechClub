@@ -25,18 +25,24 @@ function inset(pts, d) {
  * have its own width. `pads` are paved shapes to join in, and `k` is how many
  * units make one page pixel. The dashes follow `guides`.
  */
-export function road(lines, k = 1, pads = [], guides) {
+export const road = (lines, k = 1, pads = [], guides) => paving(lines, k, pads) + dashes(guides ?? (typeof lines[0]?.[0] === "number" ? [lines] : lines.map((l) => l.points ?? l)), k);
+
+const track = (pts) => `M${pts.map((q) => q.map(n).join(" ")).join("L")}`;
+
+/** The dashes that run along the middle. They are the only part of a road that moves. */
+export const dashes = (guides, k = 1) => `<path class="dash" fill="none" stroke-linejoin="bevel" transform="scale(${k})" d="${guides.map((pts) => track(pts.map((q) => q.map((v) => v / k)))).join("")}" stroke="${C.cobalt}" stroke-width="4.5" stroke-dasharray="12 ${CELL - 12}"/>`;
+
+/** The road without its dashes. */
+export function paving(lines, k = 1, pads = []) {
   const single = typeof lines[0]?.[0] === "number";
   const runs = (single ? [lines] : lines).map((l) => (Array.isArray(l) ? { points: l, wide: ROAD } : l));
-  const track = (pts) => `M${pts.map((q) => q.map(n).join(" ")).join("L")}`;
   const line = (d, width, colour, extra = "") => `<path d="${d}" stroke="${colour}" stroke-width="${n(width * k)}"${extra}/>`, layer = (more, colour) => runs.map((r) => line(track(r.points), r.wide + more, colour)).join("");
   const dash = (on, off) => ` stroke-dasharray="${n(on * k)} ${n(off * k)}"`;
   const pad = (d, colour, edge = "") => (pads.length ? `<path d="${pads.map((q) => `${track(d ? inset(q, d * k) : q)}Z`).join("")}" fill="${colour}"${edge}/>` : "");
   const navy = ` stroke="${NAVY}" stroke-width="${n(7 * k)}"`;
   return `<g fill="none" stroke-linejoin="bevel"><g transform="translate(0 ${n(6 * k)})">${layer(7, NAVY)}${pad(0, NAVY, navy)}${layer(0, "#8fb0f5")}${pad(0, "#8fb0f5")}</g>
 ${layer(7, NAVY)}${pad(0, NAVY, navy)}${layer(0, "#fff")}${pad(0, "#fff")}${layer(-9, "#c5d5fb")}${pad(4.5, "#c5d5fb")}
-${layer(-13, "#f4f7ff")}${pad(6.5, "#f4f7ff")}${runs.map((r) => `${line(track(r.points), r.wide - 13, "#f4f7ff")}${line(track(r.points), r.wide - 13, "#d5e0fc", dash(2, CELL - 2))}`).join("")}${pad(6.5, "#f4f7ff", ` stroke="#f4f7ff" stroke-width="${n(k)}"`)}
-<g class="dash" style="--dash:${n(-2 * CELL * k)}px">${line((guides ?? runs.map((r) => r.points)).map(track).join(""), 4.5, C.cobalt, dash(12, CELL - 12))}</g></g>`;
+${layer(-13, "#f4f7ff")}${pad(6.5, "#f4f7ff")}${runs.map((r) => `${line(track(r.points), r.wide - 13, "#f4f7ff")}${line(track(r.points), r.wide - 13, "#d5e0fc", dash(2, CELL - 2))}`).join("")}${pad(6.5, "#f4f7ff", ` stroke="#f4f7ff" stroke-width="${n(k)}"`)}</g>`;
 }
 
 /**
@@ -75,6 +81,10 @@ export const walkTime = (route, step, size = 1) => route.slice(1).reduce((sum, [
 /** Units a side walker covers per second, so the foot on the ground doesn't slide. */
 export const pace = (step) => (2 * LEG * Math.sin((SWING * Math.PI) / 180)) / (step / 2);
 
+const facing = (dx, dy) => (Math.abs(dx) <= Math.abs(dy) ? "front" : dx > 0 ? "right" : "left");
+/** The ways someone faces along a route. Only those get drawn. */
+const viewsOn = (route) => [...new Set(route.slice(1).map(([x, y], i) => facing(x - route[i][0], y - route[i][1])))];
+
 /**
  * Runs a loop of keyframes along a route, turning the walker at each corner.
  * `shown` limits which part of the route they are drawn on, so the same person
@@ -94,8 +104,7 @@ export function journey(name, route, seconds, share, shown = [0, 1]) {
     move.push(`${at(done / length)}{${put(stop)}}`);
     if (i < route.length - 1) turns.push([done / length, route[i + 1][0] - x, route[i + 1][1] - y]);
   });
-  const facing = (dx, dy) => (Math.abs(dx) <= Math.abs(dy) ? "front" : dx > 0 ? "right" : "left");
-  const views = ["front", "right", "left"].map((view) => {
+  const views = viewsOn(route).map((view) => {
     const frames = [...new Set([...turns.map(([t]) => t), ...shown])].sort((a, b) => a - b).filter((t) => t < 1).map((t) => {
       const [, dx, dy] = turns.findLast(([start]) => start <= t);
       return `${at(t)}{opacity:${facing(dx, dy) === view && t >= shown[0] && t < shown[1] ? 1 : 0}}`;
@@ -105,10 +114,11 @@ export function journey(name, route, seconds, share, shown = [0, 1]) {
   return `@keyframes ${name}{${move.join("")}100%{${put(route.at(-1))}}}.${name}{animation:${name} ${seconds}s linear infinite}${views.join("")}`;
 }
 
-/** One person on a journey, drawn once for each way they can face. */
-export function traveller(name, [sideId, frontId], size, step, delay) {
+/** One person on a journey, drawn once for each way they face on it. */
+export function traveller(name, [sideId, frontId], size, step, delay, route) {
   const late = `style="animation-delay:${delay}s"`;
-  return `<g class="${name}" ${late}><g transform="scale(${size})"><g class="${name}-front view" ${late}>${front(frontId, step)}</g><g class="${name}-right view" ${late}>${side(sideId, step)}</g><g class="${name}-left view" ${late}><g transform="scale(-1 1)">${side(sideId, step)}</g></g></g></g>`;
+  const look = { front: () => front(frontId, step), right: () => side(sideId, step), left: () => `<g transform="scale(-1 1)">${side(sideId, step)}</g>` };
+  return `<g class="${name}" ${late}><g transform="scale(${size})">${viewsOn(route).map((view) => `<g class="${name}-${view} view" ${late}>${look[view]()}</g>`).join("")}</g></g>`;
 }
 
 /** Someone walking to a spot and back again, for as long as the picture is open. */
@@ -122,7 +132,7 @@ export function stroll({ id, name = id, step, from, to, size, begin }) {
 }
 
 export const PATH_CSS = ".view{opacity:0}";
-export const PATH_MOTION = `@keyframes dash{to{stroke-dashoffset:var(--dash)}}.dash path{animation:dash 2.4s linear infinite}
+export const PATH_MOTION = `@keyframes dash{0%{stroke-dashoffset:0}100%{stroke-dashoffset:-${2 * CELL}}}.dash{animation:dash 2.4s linear infinite}
 @keyframes leg{0%{transform:rotate(-${SWING}deg)}50%{transform:rotate(${SWING}deg)}64%{transform:rotate(14deg) scaleY(.8)}82%{transform:rotate(-16deg) scaleY(.82)}100%{transform:rotate(-${SWING}deg)}}.leg{animation:leg .8s linear infinite}
 @keyframes bob{0%,100%{transform:translateY(3px)}50%{transform:none}}.bob{animation:bob .4s ease-in-out infinite}
 @keyframes lift{0%,50%,100%{transform:none}25%{transform:translateY(-8px) scaleY(.9)}}.lift{transform-origin:0 -31px;animation:lift .8s ease-in-out infinite}

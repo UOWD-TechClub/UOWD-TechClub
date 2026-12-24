@@ -5,10 +5,10 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { FRESH, renderScene } from "../game/scene.mjs";
 import { renderAbout } from "./about.mjs";
 import { renderCampus } from "./campus.mjs";
-import { art, fonts, root } from "./kit.mjs";
+import { art, fonts, isles, root } from "./kit.mjs";
 import { CROSS, WORLDS, renderWorld } from "./worlds.mjs";
 
-const kit = { art, fonts };
+const kit = { art, fonts, isles };
 mkdirSync(`${root}assets`, { recursive: true });
 
 // GitHub keeps a picture for five minutes. A new version in its address shows it at once.

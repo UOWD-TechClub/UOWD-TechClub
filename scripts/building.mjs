@@ -82,15 +82,17 @@ export function building(eye) {
     for (const [a, b, c, d] of lit) put(litPaint, w.rect(a, b, c, d, out), 0);
     if (shade) put("night", w.rect(u0, u1, z1 - shade, z1, out), 0);
     const n = Math.max(1, Math.round((u1 - u0) / bars)), lines = [];
-    // Behind the glass: blinds at different heights, and ceiling lights in some rooms.
+    // Behind the glass are rooms two to four windows wide. A room is lit, has its
+    // blinds down, or is empty, and its ceiling lights hang in one line.
     if (inside) {
-      const blinds = [], lamps = [], rooms = [], floors = Math.max(1, Math.round((z1 - z0) / 3.9));
-      for (let j = 0; j < floors; j++) for (let i = 0; i < n; i++) {
-        const a = u0 + ((u1 - u0) * i) / n + 0.08, b = u0 + ((u1 - u0) * (i + 1)) / n - 0.08, lo = z0 + ((z1 - z0) * j) / floors, hi = z0 + ((z1 - z0) * (j + 1)) / floors - (j === floors - 1 ? shade : 0.25), r = rnd();
-        if (r < 0.3) blinds.push(w.rect(a, b, hi - (hi - lo) * (0.2 + rnd() * 0.45), hi, out)); else if (r < 0.44) rooms.push(w.rect(a, b, lo + 0.1, hi, out));
-        if (r > 0.3 && r < 0.62) lamps.push(w.rect(a + 0.15, a + 0.15 + (b - a) * 0.55, hi - 0.75, hi - 0.58, out));
+      const blinds = [], lamps = [], rooms = [], floors = Math.max(1, Math.round((z1 - z0) / 3.9)), at = (i) => u0 + ((u1 - u0) * i) / n;
+      for (let j = 0; j < floors; j++) for (let i = 0; i < n; ) {
+        const wide = Math.min(n - i, 2 + Math.floor(rnd() * 3)), r = rnd(), lo = z0 + ((z1 - z0) * j) / floors, hi = z0 + ((z1 - z0) * (j + 1)) / floors - (j === floors - 1 ? shade : 0.25);
+        if (r < 0.36) { rooms.push(w.rect(at(i) + 0.05, at(i + wide) - 0.05, lo + 0.1, hi, out)); for (let k = i; k < i + wide; k++) lamps.push(w.rect(at(k) + 0.3, at(k + 1) - 0.3, hi - 0.62, hi - 0.46, out)); }
+        else if (r < 0.62) blinds.push(w.rect(at(i) + 0.05, at(i + wide) - 0.05, hi - (hi - lo) * 0.42, hi, out));
+        i += wide;
       }
-      tint("white", 0.13, blinds); tint("glow", 0.16, rooms); tint("glow", 0.85, lamps);
+      tint("white", 0.1, blinds); tint("glow", 0.15, rooms); tint("glow", 0.85, lamps);
     }
     for (let i = 1; i < n; i++) { const u = u0 + ((u1 - u0) * i) / n; lines.push([w.at(u, z0, out), w.at(u, z1, out)]); }
     for (const z of cross) lines.push([w.at(u0, z, out), w.at(u1, z, out)]);
@@ -108,7 +110,7 @@ export function building(eye) {
 
   // ---- The glass link at the back of the courtyard.
   const L = LINK.len, T = LINKTOP.len, linkSlab = (s) => { put(under(s) ? "stoneShade" : "stoneTop", LINK.ledge(0, L, up(s), 0.6, 0)); put("stone", LINK.rect(0, L, ...s, 0.6)); };
-  glass("silver", LINKTOP, 0, T, SILL, HEAD, 0, { bars: 1.5, cross: [24, 27], ink: "slate", shade: 0, inside: false }); put("stone", LINKTOP.rect(0, T, HEAD, BOX[1]));
+  glass("sky", LINKTOP, 0, T, SILL, HEAD, 0, { bars: 1.5, cross: [24, 27], ink: "slateDark", shade: 1.2, inside: false }); put("stone", LINKTOP.rect(0, T, HEAD, BOX[1]));
   put("brownDark", [LINKTOP.at(0, BOX[0]), LINKTOP.at(T, BOX[0]), LINK.at(L, BOX[0]), LINK.at(0, BOX[0])]); put("brown", LINKTOP.rect(0, T, BOX[0], SILL));
   glass("night", LINK, 0, L, S4[1], BOX[0], 0); linkSlab(S4); glass("nightLift", LINK, 0, L, S3[1], S4[0], 0, { ink: "slateDark" }); linkSlab(S3); glass("nightLift", LINK, 0, L, S2[1], S3[0], 0, { ink: "slateDark" }); linkSlab(S2);
   glass("night", LINK, 0, L, 0, FASCIA, 0, { bars: 1.2, cross: [2.75], shade: 0 }); for (const u of [1.3, 2.7, 4.4, 5.8]) door(LINK, u, 0, 1.25, 2.6, 0.02);
@@ -129,10 +131,9 @@ export function building(eye) {
   const pane1 = wall(xy(AX1.at(0.5, 0, back)), xy(fold)), pane2 = wall(xy(fold), xy(AX2.at(x2 - 0.55, 0, back)));
   for (const p of [pane1, pane2]) {
     put("sky", p.rect(0, p.len, SILL, HEAD), 0);
-    // Towers across the road and a few clouds, mirrored in the glass.
+    // The towers across the road, mirrored in the glass.
     const inside = (list) => list.filter(([u0]) => u0 < p.len).map(([u0, u1, z0, z1]) => p.rect(u0, Math.min(u1, p.len), z0, z1));
     tint("night", 0.13, inside(p === pane1 ? [[4.6, 5.8, SILL, 24.6], [6.2, 7.8, SILL, 23.6], [8.6, 9.6, SILL, 25.4]] : [[1.2, 2.8, SILL, 24.2], [3.2, 4.2, SILL, 26.2], [6.6, 8.6, SILL, 23.8], [9.2, 10.2, SILL, 25.6], [12.2, 14, SILL, 24.4]]));
-    tint("white", 0.16, inside(p === pane1 ? [[5.4, 8.4, 26, 26.5], [6.2, 7.6, 26.5, 27]] : [[4.8, 9, 26.3, 26.8], [5.8, 7.8, 26.8, 27.3], [11, 14.4, 25.6, 26.1], [12, 13.4, 26.1, 26.6]])); put("skyDark", p.rect(0, p.len, HEAD - 2.1, HEAD), 0);
     const k = Math.round(p.len / 1.3), at = row(1, 1, k - 1).map((i) => (p.len * i) / k);
     rule("slateDark", ...at.map((u) => [p.at(u, SILL), p.at(u, HEAD)])); rule("silver", ...at.map((u) => [p.at(u, HEAD - 2.1), p.at(u, HEAD - 0.9)]));
   }
@@ -180,11 +181,9 @@ export function building(eye) {
 
   // Its brown box: glass set back behind a frame, then fins all along the side.
   const xb = BX.len, rail = [1.22, len], frame = (z) => [BX.at(0.5, z), BX.at(xb, z), BGLASS.at(BGLASS.len, z), BGLASS.at(0, z)];
-  put("silver", BGLASS.rect(0, BGLASS.len, SILL, HEAD), 0); put("skyDark", [BGLASS.at(0, HEAD - 3.2), BGLASS.at(BGLASS.len, HEAD - 0.7), BGLASS.at(BGLASS.len, HEAD), BGLASS.at(0, HEAD)], 0);
-  // Its glass catches the sky, and no two panes are quite alike.
-  const us = [0, 1.9, 3.7, 5.4, 7.2, BGLASS.len], zs = [SILL, 22.9, 24.6, 26.4], panes = (test) => us.slice(1).flatMap((u, i) => zs.slice(1).filter((_, j) => test((i * 5 + j * 3) % 7)).map((z) => BGLASS.rect(us[i], u, zs[zs.indexOf(z) - 1], z)));
-  tint("white", 0.2, panes((k) => k === 1 || k === 4)); tint("slateDark", 0.16, panes((k) => k === 2 || k === 6));
-  rule("slate", ...[1.9, 3.7, 5.4, 7.2].map((u) => [BGLASS.at(u, SILL), BGLASS.at(u, HEAD)]), ...[22.9, 24.6, 26.8].map((z) => [BGLASS.at(0, z), BGLASS.at(BGLASS.len, z)]));
+  put("sky", BGLASS.rect(0, BGLASS.len, SILL, HEAD), 0); put("skyDark", BGLASS.rect(0, BGLASS.len, HEAD - 2.1, HEAD), 0);
+  tint("night", 0.13, [[0.9, 2.2, SILL, 24], [2.7, 3.6, SILL, 26], [4.6, 6.2, SILL, 23.6], [6.8, 7.6, SILL, 25.2]].map((b) => BGLASS.rect(...b)));
+  rule("slateDark", ...[1.9, 3.7, 5.4, 7.2].map((u) => [BGLASS.at(u, SILL), BGLASS.at(u, HEAD)]), ...[22.9, 24.6, 26.8].map((z) => [BGLASS.at(0, z), BGLASS.at(BGLASS.len, z)]));
   put("brownShade", [BX.at(0.5, SILL), BGLASS.at(0, SILL), BGLASS.at(0, HEAD), BX.at(0.5, HEAD)]); put(low ? "brownDark" : "brownTop", frame(lip)); if (low) rule("brownDarkJoint", ...row(1.5, 1, 9).map((u) => [BX.at(u, lip), BGLASS.at(u * 0.8, lip)]));
   glass("nightLift", BN, 2.85, len, SILL, HEAD, -1.2, { bars: 1.6, ink: "slateDark", cross: [24, 27] }); put(low ? "brownDark" : "brownTop", BN.ledge(...rail, lip, 0.05, -1.2));
   for (const [i, [u0, u1]] of [...COLUMNS.entries()].reverse()) {
@@ -226,7 +225,7 @@ export function building(eye) {
 /** What the frames of the two brown boxes leave open. Reflections stay inside. */
 export const OPENINGS = [
   [AX1.at(0.5, SILL), AX1.at(AX1.len, SILL), AX2.at(AX2.len - 0.55, SILL), AX2.at(AX2.len - 0.55, HEAD), AX1.at(AX1.len, HEAD), AX1.at(0.5, HEAD)],
-  [BX.at(0.5, SILL), BX.at(BX.len, SILL), BX.at(BX.len, HEAD), BX.at(0.5, HEAD)],
+  [BX.at(0.5, SILL), BX.at(9.6, SILL), BE.at(10.7, SILL, -1.5), BE.at(10.7, HEAD, -1.5), BX.at(0.5, HEAD)],
 ];
 
 /** The two signs, and what stands in front of the building. */

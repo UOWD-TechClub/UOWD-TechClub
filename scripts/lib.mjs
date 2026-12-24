@@ -1,5 +1,7 @@
 // Shared drawing helpers. No dependencies, so the Worker can use them too.
 
+import { steady } from "./steady.mjs";
+
 export const C = {
   cobalt: "#1042d6",
   bright: "#1072eb",
@@ -90,6 +92,7 @@ export function grid(w, h, cell, stroke, id = "g") {
  */
 export function svg({ w, h, title, css = "", motion = "", defs = "", body }) {
   title = title.replaceAll("&", "&amp;");
+  ({ motion, body } = steady(motion, body));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(w)} ${n(h)}" width="${n(w)}" height="${n(h)}" role="img" aria-label="${title}"><title>${title}</title><style>${css}@media (prefers-reduced-motion:no-preference){${motion}}</style><defs>${defs}</defs>${body}</svg>`;
 }
 

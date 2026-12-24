@@ -1,13 +1,13 @@
-// The people on the website's team boards: name, role, and the note beside their card.
-// Same list as components/teams/teamRoster.ts in the uowd-tech-club repo.
+// The people on the website's team boards, with their titles. Same list as
+// components/teams/teamRoster.ts in the uowd-tech-club repo.
 
 export const ROSTER = {
-  core: [["Rohan Rao", "President", "runs the show"], ["Aaron Abraham", "Vice President", "keeps it moving"], ["Raheel Ahmed", "Deputy President", "right hand"], ["Sumaiya Irfan", "Secretary", "has it in writing"], ["Sanjar Ghazanfar", "Coordinator", "gets it done"]],
-  programming: [["Arshia Najafi", "Head", "leads the code"], ["Mahed Shenava", "Deputy Head", "fixes the bugs"]],
-  ai: [["Bhargav", "Head", "trains the AI"], ["Sanmeet", "Deputy Head", "prompts it all"]],
-  cyber: [["Suhayb", "Head", "keeps us safe"], ["Maryam", "Deputy Head", "stops the hacks"]],
-  events: [["Ishan", "Head", "plans the fun"], ["Rida", "Deputy Head", "makes it happen"]],
-  media: [["Anjali", "Head", "frames it all"], ["Harshada", "Deputy Head", "shoots it all"], ["Maria", "Deputy Head of Design", "makes it pop"]],
-  projects: [["Ayaan Khan", "Head", "ships it all"], ["Lloyd Lewis", "Project Lead", "plans it out"], ["Navnisha Konath", "Project Lead", "builds from scratch"], ["Maximuz Dias", "Project Lead", "makes it real"]],
-  research: [["Hani Moustafa", "Research Director", "digs deeper"], ["Haniya Wasim", "Head of Outreach", "spreads the word"], ["Iswarya K.", "Deputy Head of Outreach", "builds bridges"]],
+  core: [["Rohan Rao", "President"], ["Aaron Abraham", "Vice President"], ["Raheel Ahmed", "Deputy President"], ["Sumaiya Irfan", "Secretary"], ["Sanjar Ghazanfar", "Coordinator"]],
+  programming: [["Arshia Najafi", "Head of Programming"], ["Mahed Shenava", "Deputy Head of Programming"]],
+  ai: [["Bhargav", "Head of AI"], ["Sanmeet", "Deputy Head of AI"]],
+  cyber: [["Suhayb", "Head of Cyber"], ["Maryam", "Deputy Head of Cyber"]],
+  events: [["Ishan", "Head of Events"], ["Rida", "Deputy Head of Events"]],
+  media: [["Anjali", "Head of Media"], ["Harshada", "Deputy Head of Media"], ["Maria", "Deputy Head of Design"]],
+  projects: [["Ayaan Khan", "Head of Projects"], ["Lloyd Lewis", "Project Lead"], ["Navnisha Konath", "Project Lead"], ["Maximuz Dias", "Project Lead"]],
+  research: [["Hani Moustafa", "Research Director"], ["Haniya Wasim", "Head of Outreach"], ["Iswarya K.", "Deputy Head of Outreach"]],
 };

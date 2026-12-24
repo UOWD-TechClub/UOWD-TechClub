@@ -32,8 +32,8 @@ ${dark}${bulbs}${[[x + 34, false], [x + w - 34, true]].map(([a, flip]) => `<path
 export const BILLBOARD_CSS = ".two{opacity:0}.beam{opacity:.16}";
 export const BILLBOARD_MOTION = `@keyframes bulb{0%,33%{opacity:1}34%,100%{opacity:.12}}.bulb{animation:bulb .9s step-end infinite}
 @keyframes bar{0%,100%{transform:scaleY(.18)}50%{transform:scaleY(1)}}.bar{transform-box:fill-box;transform-origin:50% 100%;animation:bar .8s steps(6) infinite}
-@keyframes one{0%,62%{opacity:1}64%,98%{opacity:0}100%{opacity:1}}.one{animation:one 9s linear infinite}
-@keyframes two{0%,62%{opacity:0}64%,98%{opacity:1}100%{opacity:0}}.two{animation:two 9s linear infinite}
+@keyframes one{0%{opacity:1}62%{opacity:0}98%{opacity:1}}.one{animation:one 9s step-end infinite}
+@keyframes two{0%{opacity:0}62%{opacity:1}98%{opacity:0}}.two{animation:two 9s step-end infinite}
 @keyframes go{0%,100%{opacity:.15}40%{opacity:1}}.go{animation:go .9s linear infinite}
 @keyframes scan{0%,40%{transform:none}70%,100%{transform:translateX(260px)}}.scan{animation:scan 5s linear infinite}
 @keyframes beam{0%,100%{opacity:.1}50%{opacity:.26}}.beam{animation:beam 1.8s ease-in-out infinite}

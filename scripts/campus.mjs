@@ -5,7 +5,7 @@ import { ROUND } from "../game/scene.mjs";
 import { LEAVES as ARRIVE } from "./about.mjs";
 import { OPENINGS, PAINT, PLACES, SIGNS, building } from "./building.mjs";
 import { C, CELL, FLIP_CSS, FLIP_MOTION, W, image, logo, n, poses, random, sprite, svg } from "./lib.mjs";
-import { FOLK, JOINS, PATH_CSS, PATH_MOTION, STUDENTS, journey, road, stroll, traveller, walkTime, walkerSprites } from "./path.mjs";
+import { FOLK, JOINS, PATH_CSS, PATH_MOTION, STUDENTS, dashes, journey, paving, stroll, traveller, walkTime, walkerSprites } from "./path.mjs";
 
 const H = 28 * CELL, INK = "#10183a", NAVY = "#0a1660", STREET = -1.05;
 
@@ -127,6 +127,12 @@ function steps() {
   return out.join("");
 }
 
+/** Everything that never moves: ground, building, paths and steps. bake.mjs turns it into one picture. */
+export function campusStill() {
+  const shades = Object.entries(SHEEN).map(([id, [a, b, down]]) => `<linearGradient id="g-${id}" x1="0" y1="0" x2="${1 - down}" y2="${down || 0.25}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>${shades}</defs>${ground()}<g stroke-linejoin="round">${draw(building(VIEW.z))}</g>${paving([BRANCH, TRUNK], 1, [LANDING])}${logo(441, 566, 46, "#b9ccfa")}${steps()}</svg>`;
+}
+
 export function renderCampus({ art, fonts }) {
   const foot = look(from(MOUTH, FOOT, 0, STREET)), mouth = look(from(MOUTH, TOP, 0)), door = look([...DOOR, 0]), man = (p) => (metre(p) * 1.8) / 100;
   /** Things that stand on the ground, sorted so nearer ones cover the ones behind. */
@@ -151,9 +157,9 @@ export function renderCampus({ art, fonts }) {
   // Three walk down the main path. Three more come out of the doors and join it between them.
   const down = [[MAIN, 0], [MAIN, H], [MAIN, H + 42]], downTime = walkTime(down, STEP, 0.4), leave = ARRIVE + walkTime(down.slice(0, 2), STEP, 0.4);
   const out = [[door[0], door[1], man([...DOOR, 0])], [mouth[0], mouth[1], man(from(MOUTH, TOP, 0))], [foot[0], foot[1], man(from(MOUTH, FOOT, 0, STREET))], [432, 562, 0.36], [412, LANE + 8, 0.38], [BEND, LANE + 8, 0.4], [MAIN, LANE + BEND - MAIN + 8, 0.4], [MAIN, H, 0.4], [MAIN, H + 42, 0.4]], outTime = walkTime(out, STEP), start = leave + 7 - walkTime(out.slice(0, -1), STEP);
-  const trio = (name, folk, size, begin) => folk.map((who, i) => traveller(name, who, size, STEP, n(begin + i * 14 - ROUND * 2))).join("");
+  const trio = (name, folk, size, begin, route) => folk.map((who, i) => traveller(name, who, size, STEP, n(begin + i * 14 - ROUND * 2), route)).join("");
 
-  const names = [...new Set([...walkerSprites([...FOLK, ...STUDENTS]), "walker4", ...["friends", "reader", "scooter", "five", "selfie", "coffee"].flatMap((p) => [`${p}-a`, `${p}-b`]), "planter", "fanpalm", "streettree", "flowers", "totem", "roo1", "roo2", "lamp", "bench"])];
+  const names = [...new Set([...walkerSprites([...FOLK, ...STUDENTS]), "walker4", ...["friends", "reader", "scooter", "five", "selfie", "coffee"].flatMap((p) => [`${p}-a`, `${p}-b`]), "planter", "fanpalm", "streettree", "flowers", "totem", "roo1", "roo2", "lamp", "bench", "campus-still"])];
   const rnd = random(77), cells = Array.from({ length: 26 }, () => [Math.floor(rnd() * 36), Math.floor(rnd() * 17), rnd()]);
   const cloud = (y, k, late, wide) => `<g class="cloud" style="animation-duration:${wide}s;animation-delay:-${late}s"><path transform="translate(0 ${y}) scale(${k})" d="M0 24H12V12H24V0H60V8H72V16H92V24H104V36H0Z" fill="#e3edff"/></g>`;
   const faces = building(VIEW.z), panes = (...paints) => faces.filter((f) => f.pts && !f.alpha && paints.includes(f.paint)).map((f) => shape(f.pts)).join("");
@@ -171,14 +177,14 @@ export function renderCampus({ art, fonts }) {
 @keyframes wave{0%,100%{transform:translateY(calc(var(--a)*-1))}50%{transform:translateY(var(--a))}}.wave{animation:wave 1.3s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(-1.3deg)}50%{transform:rotate(1.5deg)}}.sway{animation:sway 3.4s ease-in-out infinite}
 @keyframes cloud{0%{transform:translateX(-160px)}100%{transform:translateX(${W + 60}px)}}.cloud{animation:cloud 70s linear infinite}
-@keyframes sheen{0%{transform:translateX(-420px)}100%{transform:translateX(${W}px)}}.sheen{animation:sheen 17s linear infinite}
+@keyframes mirror{0%{transform:translateX(-10px)}100%{transform:translateX(${W}px)}}.mirror{animation:mirror 52s linear infinite}
 @keyframes cell{0%,100%{opacity:.25}50%{opacity:1}}.cell{animation:cell 5s ease-in-out infinite}`,
-      defs: `${names.map((id) => image(id, art[id])).join("")}${Object.entries(SHEEN).map(([id, [a, b, down]]) => `<linearGradient id="g-${id}" x1="0" y1="0" x2="${1 - down}" y2="${down || 0.25}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join("")}<clipPath id="panes"><path d="${panes("sky", "silver", "slate")}"/></clipPath><clipPath id="open"><path d="${OPENINGS.map(shape).join("")}${panes("slate")}"/></clipPath>`,
+      defs: `${names.map((id) => image(id, art[id])).join("")}<clipPath id="panes"><path d="${panes("sky", "silver", "slate")}"/></clipPath><clipPath id="open"><path d="${OPENINGS.map(shape).join("")}${panes("slate")}"/></clipPath>`,
       body: `<rect width="${W}" height="${H}" fill="#fff"/><path d="${lines}" stroke="${C.line}" stroke-width="1.1"/>${cells.map(([x, y, k]) => `<rect class="cell" style="animation-delay:-${n(k * 5)}s" x="${n(x * CELL)}" y="${n(y * CELL)}" width="${CELL}" height="${CELL}" fill="${k < 0.4 ? "#d9f1fd" : C.pale}"/>`).join("")}
-${cloud(46, 1, 8, 74)}${cloud(150, 0.8, 52, 90)}${cloud(250, 0.7, 30, 82)}${ground()}<g stroke-linejoin="round">${draw(faces)}</g>
-<g clip-path="url(#open)"><g clip-path="url(#panes)">${sign({ ...SIGNS[0], u: SIGNS[0].u + 1.1, z: SIGNS[0].z - 0.9 }, fonts.sign, "#0c1428")}<g class="sheen"><path d="M0 40L150 40L20 520H-130ZM190 40H226L96 520H60Z" fill="#fff" fill-opacity=".16"/></g></g></g>${SIGNS.map((s) => sign(s, fonts.sign)).join("")}
-${road([BRANCH, TRUNK], 1, [LANDING], GUIDES)}${logo(441, 566, 46, "#b9ccfa")}${steps()}
-${things.sort((a, b) => b.away - a.away).map((t) => t.body).join("\n")}${beside("lamp", 214, 652, 0.55)}${beside("bench", 274, 652, 0.5)}${beside("lamp", 334, 652, 0.55)}${trio("leave", STUDENTS, 1, start)}${trio("pass", FOLK, 0.4, ARRIVE)}`,
+${cloud(46, 1, 8, 74)}${cloud(150, 0.8, 52, 90)}${cloud(250, 0.7, 30, 82)}<use href="#campus-still" transform="scale(${n(W / art["campus-still"].w)})"/>
+<g clip-path="url(#open)"><g clip-path="url(#panes)">${sign({ ...SIGNS[0], u: SIGNS[0].u + 1.1, z: SIGNS[0].z - 0.9 }, fonts.sign, "#0c1428")}${[[150, 1.1, 5], [232, 0.8, 30], [350, 0.9, 18], [452, 0.7, 41]].map(([y, k, late]) => `<g class="mirror" style="animation-delay:-${late}s"><path transform="translate(0 ${y}) scale(${k})" d="M0 24H12V12H24V0H60V8H72V16H92V24H104V36H0Z" fill="#fff" fill-opacity=".15"/></g>`).join("")}</g></g>${SIGNS.map((s) => sign(s, fonts.sign)).join("")}
+${dashes(GUIDES)}
+${things.sort((a, b) => b.away - a.away).map((t) => t.body).join("\n")}${beside("lamp", 214, 652, 0.55)}${beside("bench", 274, 652, 0.5)}${beside("lamp", 334, 652, 0.55)}${trio("leave", STUDENTS, 1, start, out)}${trio("pass", FOLK, 0.4, ARRIVE, down)}`,
     }),
   };
 }

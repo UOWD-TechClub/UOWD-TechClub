@@ -147,7 +147,7 @@ function hud({ boss, hp, max, last, top, squashed }, kit) {
   const tag = text(fonts.mono, ">_ DEFEND UTC HQ", 36, 199, 34);
   const lead = top && teamById[top.team].name, chip = top && Math.max(300, 144 + textWidth(fonts.head, lead, 27) + 34 + textWidth(fonts.mono, fmt(top.damage), 22) - 20);
   const best = top && `<g><path d="${chamfer(38, 218, chip, 48, [0, 14, 0, 14])}" fill="${C.cobalt}"/>${text(fonts.mono, "TOP", 56, 251, 24, { fill: C.sky })}<rect class="blink" x="112" y="231" width="20" height="20" fill="${teamById[top.team].colour}"/>${text(fonts.head, lead, 144, 251, 27, { fill: "#fff" })}${text(fonts.mono, fmt(top.damage), 38 + chip - 18, 251, 22, { fill: "#fff", anchor: "end" })}</g>`;
-  return `${logo(42, 42, 258, C.cobalt)}${tag}<rect class="cursor" x="${n(44 + textWidth(fonts.mono, ">_ DEFEND UTC HQ", 34))}" y="173" width="18" height="28" fill="${C.cobalt}"/>
+  return `${logo(42, 42, 258, C.cobalt)}${tag}
 ${best || ""}
 <path d="${chamfer(x, y, w, h, [12, 12, 30, 30])}" fill="${C.cobalt}"/>${text(fonts.head, bossName(boss), x + w / 2, y + 44, size, { fill: "#fff", anchor: "middle" })}
 <rect x="${bx - 5}" y="${by - 5}" width="${bw + 10}" height="${bh + 10}" fill="none" stroke="#fff" stroke-width="4"/>
@@ -195,7 +195,7 @@ export const CROSSING = LEAVE + (wayLength - 78) / (pace(STEP) * TALL);
 
 /** Up to the threshold they are behind the strollers. After it, in front. */
 const THRESHOLD = 27 / wayLength;
-const leavers = (name) => FOLK.map((who, i) => traveller(name, who, TALL, STEP, n(LEAVE + i * 14 - ROUND))).join("");
+const leavers = (name) => FOLK.map((who, i) => traveller(name, who, TALL, STEP, n(LEAVE + i * 14 - ROUND), WAY)).join("");
 
 function entrance() {
   const ink = `stroke="#0a1660" stroke-width="5" stroke-linejoin="round"`;
@@ -217,7 +217,6 @@ function motion(hits, killed) {
   return `${FLIP_MOTION}
 ${ROOM_MOTION}
 @keyframes blink{0%,60%{opacity:1}61%,100%{opacity:.15}}.blink{animation:blink 1.1s linear infinite}
-@keyframes cursor{0%,55%{opacity:1}56%,100%{opacity:0}}.cursor{animation:cursor 1.1s linear infinite}
 @keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}.sway{animation:sway 1.6s ease-in-out infinite}
 @keyframes tap{0%,52%,100%{transform:none}72%{transform:rotate(5deg)}80%{transform:rotate(5.5deg)}86%{transform:rotate(-.8deg)}92%{transform:none}}.tap{animation:tap 2s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:none}50%{transform:translateY(9px)}}.breathe{animation:breathe 1.8s ease-in-out infinite}
@@ -234,14 +233,14 @@ ${[["inside", [0, THRESHOLD]], ["outside", [THRESHOLD, 1]]].map(([name, shown]) 
 @keyframes puff{0%{transform:scale(.4);opacity:.95}26%,100%{transform:translate(var(--x),var(--y)) scale(1.6);opacity:0}}.puff{animation:puff 2s ease-out infinite}
 @keyframes room{0%{opacity:1}7%,100%{opacity:0}}.room{animation:room ${LOOP}s linear infinite}
 @keyframes shot{0%{transform:none;opacity:1}3.5%{transform:translate(var(--x),var(--y)) rotate(20deg);opacity:1}3.6%,100%{opacity:0;transform:translate(var(--x),var(--y))}}.shot{animation:shot ${LOOP}s linear infinite}
-@keyframes pop{0%,3.5%{opacity:0;transform:scale(.3)}3.6%{opacity:1}6%{opacity:1;transform:none}7.2%,100%{opacity:0;transform:scale(1.2)}}.pop{animation:pop ${LOOP}s linear infinite}
+@keyframes pop{0%,3.5%{opacity:0;transform:scale(.3)}3.6%{opacity:1;transform:scale(.33)}6%{opacity:1;transform:none}7.2%,100%{opacity:0;transform:scale(1.2)}}.pop{animation:pop ${LOOP}s linear infinite}
 ${once("charge", `0%{opacity:0}${pct(BIG - 0.4)}{opacity:1}${pct(BIG - 0.25)}{opacity:.2}${pct(BIG)}{opacity:1}${pct(BIG + 1)}{opacity:1}${pct(BIG + 1.3)},100%{opacity:0}`)}
 ${once("beam", `0%,${pct(BIG - 0.01)}{opacity:0}${pct(BIG)}{opacity:1}${pct(BIG + 0.5)}{opacity:.75}${pct(BIG + 0.6)}{opacity:1}${pct(BIG + 1.1)}{opacity:1}${pct(BIG + 1.25)},100%{opacity:0}`)}
 ${once("draw", `0%,${pct(BIG)}{stroke-dasharray:0 100}${pct(BIG + 0.18)},100%{stroke-dasharray:100 0}`)}
-@keyframes march{0%{opacity:0;transform:translateY(30px)}1.5%{opacity:1;transform:none}8%{opacity:1;transform:none}9%,100%{opacity:0}}.march{animation:march ${LOOP}s linear infinite backwards}
+@keyframes march{0%{opacity:0;transform:translateY(30px)}1.5%{opacity:1;transform:none}8%{opacity:1;transform:none}9%,100%{opacity:0;transform:none}}.march{animation:march ${LOOP}s linear infinite backwards}
 ${once("fly", `0%,${pct(BIG - 0.01)}{opacity:0;transform:translate(var(--x),var(--y))}${pct(BIG)}{opacity:1;transform:translate(var(--x),var(--y))}${pct(BIG + 0.5)}{opacity:1;transform:none}${pct(BIG + 0.55)},100%{opacity:0;transform:none}`)}
 ${once("splash", `0%,${pct(BIG + 0.16)}{opacity:0;transform:scale(.2)}${pct(BIG + 0.24)}{opacity:1;transform:scale(1.15)}${pct(BIG + 0.5)}{opacity:1;transform:scale(.9)}${pct(BIG + 0.8)}{opacity:1;transform:none}${pct(BIG + 1.3)},100%{opacity:0;transform:scale(1.3)}`)}
-${once("spark", `0%,${pct(BIG + 0.2)}{opacity:0;transform:none}${pct(BIG + 0.24)}{opacity:1}${pct(BIG + 0.9)},100%{opacity:0;transform:translate(var(--x),var(--y))}`)}
+${once("spark", `0%,${pct(BIG + 0.2)}{opacity:0;transform:none}${pct(BIG + 0.24)}{opacity:1;transform:none}${pct(BIG + 0.9)},100%{opacity:0;transform:translate(var(--x),var(--y))}`)}
 ${once("word", `0%,${pct(BIG + 0.05)}{opacity:0;transform:scale(.4)}${pct(BIG + 0.2)}{opacity:1;transform:scale(1.12)}${pct(BIG + 0.3)},${pct(BIG + 1.9)}{opacity:1;transform:none}${pct(BIG + 2.1)},100%{opacity:0;transform:none}`)}
 ${once("damage", `0%,${pct(BIG + 0.2)}{opacity:0;transform:translateY(20px)}${pct(BIG + 0.32)}{opacity:1;transform:translateY(-12px)}${pct(BIG + 1.8)}{opacity:1;transform:translateY(-34px)}${pct(BIG + 2.2)},100%{opacity:0;transform:translateY(-54px)}`)}
 ${once("hurt", `0%,${pct(BIG + 0.18)}{opacity:0}${pct(BIG + 0.2)},${pct(BIG + 0.27)}{opacity:.9}${pct(BIG + 0.3)}{opacity:0}${pct(BIG + 0.4)},${pct(BIG + 0.46)}{opacity:.7}${pct(BIG + 0.5)},100%{opacity:0}`)}

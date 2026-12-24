@@ -163,23 +163,23 @@ export const ROOM_CSS = ".party,.snap,.weld,.calm,.flash,.ring,.wave,.off,.air,.
 export const ROOM_MOTION = `@keyframes roll{to{transform:translateY(var(--roll))}}.roll{animation:roll 5s linear infinite}
 @keyframes grow{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}.grow{transform-origin:0 35px;animation:grow 2.6s ease-in-out infinite}
 @keyframes spin{to{transform:rotate(360deg)}}.spin{animation:spin 4s linear infinite}
-@keyframes steam{0%{opacity:0;transform:translateY(5px)}30%{opacity:.95}100%{opacity:0;transform:translate(3px,-14px)}}.steam{animation:steam 1.8s linear infinite}
+@keyframes steam{0%{opacity:0;transform:translateY(5px)}30%{opacity:.95;transform:translate(.9px,-.7px)}100%{opacity:0;transform:translate(3px,-14px)}}.steam{animation:steam 1.8s linear infinite}
 @keyframes drip{0%{opacity:1;transform:none}40%{opacity:1;transform:translateY(8px)}41%,100%{opacity:0;transform:translateY(8px)}}.drip{animation:drip 1.3s linear infinite}
 @keyframes say{0%,4%{transform:scale(0)}8%{transform:scale(1.1)}11%,60%{transform:none}64%,100%{transform:scale(0)}}.say{animation:say 5s linear infinite}
 @keyframes dot{0%,60%,100%{transform:none}30%{transform:translateY(-4px)}}.dot{animation:dot .9s ease-in-out infinite}
 @keyframes hover{0%,100%{transform:none}50%{transform:translateY(-7px)}}.hover{animation:hover 2.1s ease-in-out infinite}
 @keyframes wave{0%{opacity:.9;transform:none}100%{opacity:0;transform:scale(1.45)}}.wave{animation:wave 1.7s ease-out infinite}
-@keyframes ring{0%,40%{opacity:0;transform:none}45%{opacity:1}100%{opacity:0;transform:scale(1.35)}}.ring{transform-origin:1296px 520px;animation:ring 2.6s ease-out infinite}
+@keyframes ring{0%,40%{opacity:0;transform:none}45%{opacity:1;transform:scale(1.03)}100%{opacity:0;transform:scale(1.35)}}.ring{transform-origin:1296px 520px;animation:ring 2.6s ease-out infinite}
 @keyframes alarm{0%,49.9%{opacity:1}50%,100%{opacity:0}}.alarm{animation:alarm .9s linear infinite}
 @keyframes pulse{0%{opacity:1;transform:none}100%{opacity:1;transform:translate(98px,15px)}}.pulse{animation:pulse 1.8s linear infinite}
 @keyframes eq{0%,100%{transform:scaleY(.2)}50%{transform:scaleY(1)}}.eq{transform-origin:0 69px;animation:eq .7s ease-in-out infinite}
 @keyframes wind{0%,100%{transform:skewX(-7deg)}50%{transform:skewX(8deg)}}.wind{animation:wind 1.9s ease-in-out infinite}
 @keyframes light{0%,100%{opacity:.25}50%{opacity:1}}.light{animation:light 1.6s linear infinite}
 @keyframes boom{0%,100%{transform:scale(.72)}20%{transform:scale(1.12)}}.boom{animation:boom .8s ease-out infinite}
-@keyframes float{0%{transform:translateY(12px);opacity:0}25%{opacity:1}100%{transform:translate(8px,-34px);opacity:0}}.float{animation:float 2.4s linear infinite}
+@keyframes float{0%{transform:translateY(12px);opacity:0}25%{transform:translate(2px,.5px);opacity:1}100%{transform:translate(8px,-34px);opacity:0}}.float{animation:float 2.4s linear infinite}
 @keyframes off{0%,64%{opacity:0}65%,100%{opacity:1}}.off{animation:off 1.4s linear infinite}
 @keyframes air{0%,64%{opacity:1}65%,100%{opacity:0}}.air{animation:air 1.4s linear infinite}
-@keyframes flash{0%,88%{opacity:0;transform:scale(.6)}90%,94%{opacity:1;transform:none}100%{opacity:0}}.flash{animation:flash 3.2s linear infinite}
+@keyframes flash{0%,88%{opacity:0;transform:scale(.6)}90%,94%{opacity:1;transform:none}100%{opacity:0;transform:none}}.flash{animation:flash 3.2s linear infinite}
 @keyframes print{0%,100%{transform:translateX(-7px)}50%{transform:translateX(8px)}}.print{animation:print 1.1s linear infinite}
 @keyframes shake{0%,100%{transform:none}25%{transform:translate(1.5px,-1px)}75%{transform:translate(-1.5px,1px)}}.shake{animation:shake .16s linear infinite}
 @keyframes flame{0%,100%{transform:scaleY(.7)}50%{transform:scaleY(1.25)}}.flame{animation:flame .24s linear infinite}

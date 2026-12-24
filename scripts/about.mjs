@@ -94,7 +94,7 @@ export function renderAbout({ art, fonts }) {
 ${stop("palm", cell(33.4), cell(4.55), 0.78, { cls: "rustle", style: `transform-origin:${cell(33.4)}px ${cell(4.55)}px` })}${stop("bench", cell(29.4), cell(4.55), 0.62)}<circle class="light" cx="${cell(26)}" cy="${cell(1.25)}" r="22" fill="${C.yellow}"/>${stop("lamp", cell(26), cell(4.55), 0.72)}
 ${billboard({ art, fonts, x: 390, y: 24, w: 200, h: 58, floor: cell(4.6), title: "ABOUT UTC", second: "EST. 2022" })}
 ${road(ROUTE)}
-${FOLK.map((who, i) => traveller("trip", who, SIZE, STEP, n(CROSSING + i * 14 - ROUND))).join("")}
+${FOLK.map((who, i) => traveller("trip", who, SIZE, STEP, n(CROSSING + i * 14 - ROUND), WALK)).join("")}
 <path d="${chamfer(BOX.x, BOX.y + 7, BOX.w, BOX.h, 22)}" fill="#8fb0f5" stroke="${NAVY}" stroke-width="4"/><path d="${chamfer(BOX.x, BOX.y, BOX.w, BOX.h, 22)}" fill="#fff" stroke="${NAVY}" stroke-width="4"/>
 <g class="cheer">${flag(fx, fy, 78, 56, 17.7)}${pose("hero-a", "")}${pose("hero-b", "say")}${pose("hero-c", "wink")}</g>
 <path d="M${BOX.x + 206} ${BOX.y + 14}V${BOX.y + BOX.h - 14}" stroke="${C.cobalt}" stroke-width="4"/>
