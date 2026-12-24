@@ -1,6 +1,6 @@
 // Small movements the scenes share, and the plates and signs they are named with.
 
-import { chamfer, n, text, textWidth } from "./lib.mjs";
+import { C, chamfer, logo, n, text, textWidth } from "./lib.mjs";
 
 const NAVY = "#0a1660";
 export const late = (s) => `style="animation-delay:-${n(s)}s"`;
@@ -24,6 +24,15 @@ export const flames = (...at) => at.map(([x, y, s = 1], i) => `<g transform="tra
 export const bubbles = (...at) => at.flatMap(([x, y], i) => [0, 1].map((j) => `<circle class="bubble" ${late(i * 0.4 + j * 0.8)} cx="${x + j * 11 - 5}" cy="${y}" r="${5 - j * 1.6}" fill="#fff" fill-opacity=".85"/>`)).join("");
 export const drops = (...at) => at.map(([x, y], i) => `<circle class="drop" ${late(i * 0.27)} cx="${x}" cy="${y}" r="5" fill="#d8f6ff"/>`).join("");
 export const spin = (x, y, body) => `<g transform="translate(${x} ${y})"><g class="turn">${body}</g></g>`;
+
+/**
+ * The club's flag, flying from a pole at (x, y). It is cut into strips that rise
+ * and fall one after another. Needs the `wave` movement.
+ */
+export function flag(x, y, w, h, { id, left = false }) {
+  const strips = 9, wide = w / strips, from = left ? -w : -1, cloth = `<g id="${id}"><rect x="${from}" y="0" width="${w + 1}" height="${h}" fill="${C.cobalt}" stroke="${NAVY}" stroke-width="5"/><path d="M${from} ${n(h * 0.74)}h${w + 1}V${h}H${from}Z" fill="${NAVY}" fill-opacity=".3"/>${logo(from + w * 0.14, h * 0.26, w * 0.72, "#fff")}</g>`;
+  return `<g transform="translate(${x} ${y})">${Array.from({ length: strips }, (_, i) => { const last = i === strips - 1, a = left ? -(i + 1) * wide - (last ? 5 : 0.4) : i * wide - (i ? 0.4 : 4); return `<clipPath id="${id}${i}"><rect x="${n(a)}" y="-30" width="${n(wide + (last || (!left && !i) ? 5 : 0.8))}" height="${h + 60}"/></clipPath><g clip-path="url(#${id}${i})"><g class="wave" style="--a:${n(1 + (i / strips) * h * 0.107)}px;animation-delay:${n(i * 0.12 - 3)}s">${i ? `<use href="#${id}"/>` : cloth}</g></g>`; }).join("")}</g>`;
+}
 
 /** The largest size, up to `most`, at which a text fits its room. */
 export const fit = (font, str, room, most) => Math.min(most, (room / textWidth(font, str, 100)) * 100);

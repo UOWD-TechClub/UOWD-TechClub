@@ -1,0 +1,32 @@
+# Redraws the commit graph every morning, so the snake always has fresh commits.
+name: Refresh the commit graph
+
+on:
+  schedule:
+    - cron: "17 1 * * *" # 05:17 in Dubai
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/stats.mjs && node scripts/build.mjs github
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Save it if the picture changed
+        run: |
+          git diff --quiet -- assets && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Refresh the commit graph"
+          git push

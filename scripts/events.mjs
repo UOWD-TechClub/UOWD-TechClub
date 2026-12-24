@@ -4,9 +4,9 @@
 
 import { ROUND } from "../game/scene.mjs";
 import { BILLBOARD_ART, BILLBOARD_CSS, BILLBOARD_MOTION, billboard } from "./billboard.mjs";
-import { HIDDEN, MOTION, bulbs, fit, glow, late, leds, pick, ping, signal, steam, twinkle } from "./effects.mjs";
+import { HIDDEN, MOTION, bulbs, fit, flag, glow, late, leds, pick, ping, signal, steam, twinkle } from "./effects.mjs";
 import { paper } from "./ground.mjs";
-import { C, CELL, FLIP_CSS, FLIP_MOTION, W, chamfer, image, logo, n, sprite, svg, text, textWidth } from "./lib.mjs";
+import { C, CELL, FLIP_CSS, FLIP_MOTION, W, chamfer, image, n, sprite, svg, text, textWidth } from "./lib.mjs";
 import { CROWD, FOLK, JOINS, PATH_CSS, PATH_MOTION, STUDENTS, journey, march, road, stroll, walkTime, walkerSprites } from "./path.mjs";
 import { SCREEN_CSS, SCREEN_MOTION } from "./screens.mjs";
 
@@ -24,12 +24,6 @@ const CARDS = [
 ];
 const STREET = 359;
 
-/** A flag that waves away from its pole to the left, in strips that rise and fall one after another. */
-function flag(x, y, w, h) {
-  const strips = 9, wide = w / strips, cloth = `<rect x="${-w}" y="0" width="${w + 1}" height="${h}" fill="${C.cobalt}" stroke="${NAVY}" stroke-width="5"/><path d="M${-w} ${n(h * 0.74)}H1V${h}H${-w}Z" fill="${NAVY}" fill-opacity=".3"/>${logo(-w * 0.86, h * 0.26, w * 0.72, "#fff")}`;
-  return `<g transform="translate(${x} ${y})">${Array.from({ length: strips }, (_, i) => `<clipPath id="fl${i}"><rect x="${n(-(i + 1) * wide - (i === strips - 1 ? 5 : 0.4))}" y="-30" width="${n(wide + (i === strips - 1 ? 5 : 0.8))}" height="${h + 60}"/></clipPath><g clip-path="url(#fl${i})"><g class="wave" style="--a:${n(1 + (i / strips) * 9)}px;animation-delay:${n(i * 0.12 - 3)}s">${cloth}</g></g>`).join("")}</g>`;
-}
-
 /** What moves behind the glass, in the art's own 760 x 409 pixels. */
 const BEHIND = {
   ctf: () => `<g transform="translate(380.5 248.5)"><g class="turn">${[0, 60, 120].map((a) => `<path transform="rotate(${a})" d="M0 -21V21" stroke="#dfe5f5" stroke-width="5" stroke-linecap="round"/>`).join("")}<circle r="13" fill="none" stroke="#dfe5f5" stroke-width="4"/></g><circle r="6" fill="#ff5a5a"/></g>${signal("#ffb3b3", 5, 2.2, "M0 408L95 353L185 330L275 296", "M760 408L650 342L560 326L470 298", "M95 401L215 338H262L330 298", "M660 401L545 338H505L430 298")}${glow("#ffd0d0", [380, 192, 52, 14], [116, 333, 24, 10], [656, 333, 24, 10], [30, 358, 34, 12], [736, 358, 30, 12])}${bulbs("#ff8080", 7, [297, 95], [445, 95], [110, 140], [158, 160], [570, 160], [618, 140])}<path class="lit" d="M158 57L251 72V140L158 120ZM613 68L540 98V147L616 120Z" fill="#a9fbff"/>`,
@@ -39,7 +33,7 @@ const BEHIND = {
 };
 /** What moves on the group in front, in the sprite's own pixels. */
 const AHEAD = {
-  ctf: () => `${flag(150, 38, 132, 84)}${twinkle([153, 14, 15])}${leds([237, 249, 262], [275, 304], 9, 9)}${leds([320, 332, 344], [325], 9, 9)}${leds([278, 289, 300], [366], 9, 9)}${glow("#c8ffb0", [124, 327, 40, 26])}`,
+  ctf: () => `${flag(150, 38, 132, 84, { id: "flag", left: true })}${twinkle([153, 14, 15])}${leds([237, 249, 262], [275, 304], 9, 9)}${leds([320, 332, 344], [325], 9, 9)}${leds([278, 289, 300], [366], 9, 9)}${glow("#c8ffb0", [124, 327, 40, 26])}`,
   ai: () => `<path class="blink" d="M366 161H410V178H366Z" fill="#dff6ff"/><path class="blink" ${late(0.8)} d="M462 161H510V178H462Z" fill="#ffd9d2"/>${ping("#4db2ff", [388, 168, 20])}${ping("#ff5a5a", [486, 168, 20])}${glow("#fff", [227, 157, 30, 16], [222, 201, 18, 9])}`,
   odoo: () => twinkle([457, 14, 16], [432, 6, 11], [484, 10, 11], [80, 256, 12]),
   inno: () => `<circle class="lit" cx="214" cy="116" r="78" fill="#fff6b0" fill-opacity=".5"/>${bulbs("#fff", 5, [180, 108], [196, 88], [236, 92], [252, 110], [214, 78])}`,

@@ -88,12 +88,13 @@ export function grid(w, h, cell, stroke, id = "g") {
 
 /**
  * The file itself. Everything in `css` that moves goes in `motion`, so visitors
- * who ask for less motion get the finished picture, standing still.
+ * who ask for less motion get the finished picture, standing still. `x` is where
+ * the picture starts, for a scene that is cut into pieces.
  */
-export function svg({ w, h, title, css = "", motion = "", defs = "", body }) {
+export function svg({ x = 0, w, h, title, css = "", motion = "", defs = "", body }) {
   title = title.replaceAll("&", "&amp;");
   ({ motion, body } = steady(motion, body));
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(w)} ${n(h)}" width="${n(w)}" height="${n(h)}" role="img" aria-label="${title}"><title>${title}</title><style>${css}@media (prefers-reduced-motion:no-preference){${motion}}</style><defs>${defs}</defs>${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(x)} 0 ${n(w)} ${n(h)}" width="${n(w)}" height="${n(h)}" role="img" aria-label="${title}"><title>${title}</title><style>${css}@media (prefers-reduced-motion:no-preference){${motion}}</style><defs>${defs}</defs>${body}</svg>`;
 }
 
 /** One embedded sprite, kept in <defs> and drawn with sprite(). */

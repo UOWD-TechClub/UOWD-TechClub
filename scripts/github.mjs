@@ -146,5 +146,5 @@ ${leds([150, 160], [92, 115, 139, 162], 12, 6)}${leds([1294, 1306], [92, 115, 13
 ${people}${plate(head, "ON GITHUB", LEFT + 366, TOP + 6, 216, 31)}
 ${march("down", DOWN, { arrive, every: ROUND, size: SIZE, step: STEP })}`,
   });
-  return { picture, leaves: arrive + walkTime(DOWN.slice(0, 2), STEP, SIZE), loop: LOOP * TICK };
+  return { picture, leaves: arrive + walkTime(DOWN.slice(0, 2), STEP, SIZE) };
 }
