@@ -8,6 +8,6 @@
   <img align="top" src="assets/team-cyber.svg?v=8136b16a" width="846" alt="Cyber team: Suhayb, Head of Cyber. Maryam, Deputy Head of Cyber.">
   <img align="top" src="assets/team-events.svg?v=5aa0233a" width="846" alt="Events team: Ishan, Head of Events. Rida, Deputy Head of Events.">
   <img align="top" src="assets/team-media.svg?v=74cafdd1" width="846" alt="Media team: Anjali, Head of Media. Harshada, Deputy Head of Media. Maria, Deputy Head of Design.">
-  <img align="top" src="assets/team-projects.svg?v=0a9fe949" width="846" alt="Projects team: Ayaan Khan, Head of Projects. Lloyd Lewis, Project Lead. Navnisha Konath, Project Lead. Maximuz Dias, Project Lead.">
+  <img align="top" src="assets/team-projects.svg?v=6e848865" width="846" alt="Projects team: Ayaan Khan, Head of Projects. Lloyd Lewis, Project Lead. Navnisha Konath, Project Lead. Maximuz Dias, Project Lead.">
   <img align="top" src="assets/team-research.svg?v=0f9099b7" width="846" alt="Research and Outreach team: Hani Moustafa, Research Director. Haniya Wasim, Head of Outreach. Iswarya K., Deputy Head of Outreach.">
 </p>
