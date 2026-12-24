@@ -88,13 +88,14 @@ export function grid(w, h, cell, stroke, id = "g") {
 
 /**
  * The file itself. Everything in `css` that moves goes in `motion`, so visitors
- * who ask for less motion get the finished picture, standing still. `x` is where
+ * who ask for less motion get the finished picture, standing still. So does
+ * anyone who sees it much smaller than it was drawn, which means a phone. `x` is where
  * the picture starts, for a scene that is cut into pieces.
  */
 export function svg({ x = 0, w, h, title, css = "", motion = "", defs = "", body }) {
   title = title.replaceAll("&", "&amp;");
   ({ motion, body } = steady(motion, body));
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(x)} 0 ${n(w)} ${n(h)}" width="${n(w)}" height="${n(h)}" role="img" aria-label="${title}"><title>${title}</title><style>${css}@media (prefers-reduced-motion:no-preference){${motion}}</style><defs>${defs}</defs>${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(x)} 0 ${n(w)} ${n(h)}" width="${n(w)}" height="${n(h)}" role="img" aria-label="${title}"><title>${title}</title><style>${css}@media (prefers-reduced-motion:no-preference) and (min-width:${Math.round(Math.min(w, W) * 0.7)}px){${motion}}</style><defs>${defs}</defs>${body}</svg>`;
 }
 
 /** One embedded sprite, kept in <defs> and drawn with sprite(). */
