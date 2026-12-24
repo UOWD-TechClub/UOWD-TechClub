@@ -11,7 +11,7 @@ import { root } from "./kit.mjs";
 import { W } from "./lib.mjs";
 
 /** The second of the animation each photo is taken at. */
-const MOMENTS = { hq: 0.3, about: 1.2, campus: 6, "team-core": 7, "team-programming": 7, "team-ai": 7, "team-cyber": 7, "team-events": 7, "team-media": 7, "team-projects": 7, "team-research": 7, numbers: 8.6, story: 9, events: 5, github: 6, "link-path": 5, finale: 6.45 };
+const MOMENTS = { hq: 1, about: 1.2, campus: 6, "team-core": 7, "team-programming": 7, "team-ai": 7, "team-cyber": 7, "team-events": 7, "team-media": 7, "team-projects": 7, "team-research": 7, numbers: 8.6, story: 9, events: 5, github: 6, "link-path": 5, finale: 6.45 };
 /** The islands with links stay drawings, so their edges meet exactly. Only the motion goes. */
 const DRAWN = ["link-linkedin", "link-instagram", "link-email"];
 /** A pair of grid cells, 47 wide, becomes 66 pixels. That is sharp on a 3x screen, and every picture ends on a whole pixel. */
