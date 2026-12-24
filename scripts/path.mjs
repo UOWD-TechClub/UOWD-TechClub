@@ -130,10 +130,12 @@ export const march = (name, route, { arrive, every, size, step }) => CROWD.map((
 /** Someone walking to a spot and back again, for as long as the picture is open. */
 export function stroll({ id, name = id, step, from, to, size, begin }) {
   const at = ([x, y], turn) => `transform:translate(${n(x)}px,${n(y)}px) scaleX(${turn})`, seconds = (Math.hypot(to[0] - from[0], to[1] - from[1]) / (pace(step) * size)) * 2;
+  // Art faces right, so whoever sets off to the left has to be turned first.
+  const there = to[0] < from[0] ? -1 : 1, back = -there;
   return {
     body: `<g class="${name}"><g transform="scale(${size})">${side(id, step)}</g></g>`,
-    css: `.${name}{${at([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], 1)}}`,
-    motion: `@keyframes ${name}{0%{${at(from, 1)}}49.8%{${at(to, 1)}}50%{${at(to, -1)}}99.8%{${at(from, -1)}}100%{${at(from, 1)}}}.${name}{animation:${name} ${n(seconds)}s linear ${begin}s infinite}`,
+    css: `.${name}{${at([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], there)}}`,
+    motion: `@keyframes ${name}{0%{${at(from, there)}}49.8%{${at(to, there)}}50%{${at(to, back)}}99.8%{${at(from, back)}}100%{${at(from, there)}}}.${name}{animation:${name} ${n(seconds)}s linear ${begin}s infinite}`,
   };
 }
 
