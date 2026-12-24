@@ -15,6 +15,8 @@ export const fonts = {
 
 /** Size, underside and loose parts of each team's island. */
 export const isles = json("src/isles.json");
+/** The same for the bigger scenes. */
+export const scenes = json("src/scenes.json");
 
 export const art = {};
 for (const file of readdirSync(`${root}src/art`)) {

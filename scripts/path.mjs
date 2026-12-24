@@ -10,7 +10,7 @@ const NAVY = "#0a1660";
 export const ROAD = 3 * CELL;
 
 /** Where the path crosses from one picture into the next, in page pixels. */
-export const JOINS = { hq: 14.5 * CELL, about: 2.5 * CELL, campus: 2.5 * CELL };
+export const JOINS = { hq: 14.5 * CELL, about: 2.5 * CELL, campus: 2.5 * CELL, right: 33.5 * CELL };
 
 /** Moves every edge of a convex shape inwards by `d`. The corners run clockwise. */
 function inset(pts, d) {
@@ -58,6 +58,9 @@ const LEG = 26, SWING = 27;
 export const FOLK = [["walker1", "front1"], ["walker2", "front2"], ["walker3", "front3"]];
 /** The three who join them from the campus. */
 export const STUDENTS = [["walker6", "front4"], ["walker7", "front5"], ["walker8", "front6"]];
+
+/** Everyone on the path, in the order they walk. */
+export const CROWD = FOLK.flatMap((who, i) => [who, STUDENTS[i]]);
 
 export const walkerSprites = (list) => [...new Set(list.flat())].concat("leg-left", "leg-right");
 
@@ -120,6 +123,9 @@ export function traveller(name, [sideId, frontId], size, step, delay, route) {
   const look = { front: () => front(frontId, step), right: () => side(sideId, step), left: () => `<g transform="scale(-1 1)">${side(sideId, step)}</g>` };
   return `<g class="${name}" ${late}><g transform="scale(${size})">${viewsOn(route).map((view) => `<g class="${name}-${view} view" ${late}>${look[view]()}</g>`).join("")}</g></g>`;
 }
+
+/** All six on one stretch, seven seconds apart. `arrive` is when the first one gets there. */
+export const march = (name, route, { arrive, every, size, step }) => CROWD.map((who, i) => traveller(name, who, size, step, n(((arrive + i * 7) % every) - every), route)).join("");
 
 /** Someone walking to a spot and back again, for as long as the picture is open. */
 export function stroll({ id, name = id, step, from, to, size, begin }) {

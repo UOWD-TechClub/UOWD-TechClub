@@ -3,7 +3,8 @@
 
 import { CROSSING, ROUND } from "../game/scene.mjs";
 import { BILLBOARD_ART, BILLBOARD_CSS, BILLBOARD_MOTION, billboard } from "./billboard.mjs";
-import { C, CELL, W, chamfer, image, logo, n, random, sprite, svg, text, textWidth } from "./lib.mjs";
+import { BAND_MOTION, band } from "./ground.mjs";
+import { C, CELL, W, chamfer, image, logo, n, sprite, svg, text, textWidth } from "./lib.mjs";
 import { FOLK, JOINS, PATH_CSS, PATH_MOTION, journey, road, traveller, walkTime, walkerSprites } from "./path.mjs";
 
 const H = 16 * CELL, NAVY = "#0a1660";
@@ -23,22 +24,6 @@ const MENU = [
   ["BUILD", "Hackathons and team projects", "that ship."],
   ["CONNECT", "Meetups and talks with", "members and industry."],
 ];
-
-/** White page, then cobalt that breaks into loose cells at both ends, like the club's site. */
-function ground() {
-  const rnd = random(23), solid = [], loose = [];
-  const near = (c, x) => Math.abs((c + 0.5) * CELL - x) < 2.6 * CELL;
-  for (const [row, share] of [[0, 0.16], [1, 0.55], [14, 0.55], [15, 0.16]]) for (let c = 0; c < 36; c++) {
-    if (near(c, row < 9 ? JOINS.hq : JOINS.about)) continue;
-    const r = rnd(); if (r < share) solid.push([c, row]); else if (r < share + 0.12) loose.push([c, row]);
-  }
-  const box = ([c, r]) => `M${n(cell(c))} ${n(cell(r))}h${CELL}v${CELL}h-${CELL}z`;
-  const lines = (from, to) => `${Array.from({ length: 36 }, (_, i) => `M${n(cell(i))} ${n(from)}V${n(to)}`).join("")}${Array.from({ length: Math.round((to - from) / CELL) + 1 }, (_, i) => `M0 ${n(from + i * CELL)}H${W}`).join("")}`;
-  const glint = Array.from({ length: 12 }, () => [Math.floor(rnd() * 36), 2 + Math.floor(rnd() * 12)]);
-  return `<rect width="${W}" height="${H}" fill="#fff"/><path d="${lines(0, H)}" stroke="${C.line}" stroke-width="1.1"/>
-<path d="M0 ${cell(2)}H${W}V${cell(14)}H0Z${solid.map(box).join("")}" fill="${C.cobalt}"/>${loose.map((p) => `<path class="loose" style="animation-delay:-${n(rnd() * 6)}s" d="${box(p)}" fill="${C.cobalt}"/>`).join("")}
-${glint.map((p) => `<path class="glint" style="animation-delay:-${n(rnd() * 7)}s" d="${box(p)}" fill="#3f6bea"/>`).join("")}<path d="${lines(cell(2), cell(14))}" stroke="#fff" stroke-opacity=".14" stroke-width="1.1"/>`;
-}
 
 /** The flag is cut into strips that rise and fall one after another. */
 function flag(x, y, w, h, lean) {
@@ -74,8 +59,7 @@ export function renderAbout({ art, fonts }) {
     title: "About UTC. A club run by students, for builders. Learn: workshops led by members, from first code to full-stack. Build: hackathons and team projects that ship. Connect: meetups and talks with members and industry.",
     css: `${PATH_CSS}${BILLBOARD_CSS}.say,.wink,.mark,.pick,.glint{opacity:0}.first{opacity:1}`,
     motion: `${PATH_MOTION}${BILLBOARD_MOTION}${journey("trip", WALK, ROUND, walkTime(WALK, STEP, SIZE) / ROUND)}
-@keyframes loose{0%,45%{opacity:1}55%,90%{opacity:0}100%{opacity:1}}.loose{animation:loose 5s linear infinite}
-@keyframes glint{0%,100%{opacity:0}45%,55%{opacity:.8}}.glint{animation:glint 6s linear infinite}
+${BAND_MOTION}
 @keyframes wave{0%,100%{transform:translateY(calc(var(--a)*-1))}50%{transform:translateY(var(--a))}}.wave{animation:wave 1.5s ease-in-out infinite}
 @keyframes say{0%,5%,10%,15%,20%,25%,30%,36%,100%{opacity:0}2.5%,7.5%,12.5%,17.5%,22.5%,27.5%,33%{opacity:1}}.say{animation:say 5s step-end infinite}
 @keyframes wink{0%,60%,63%,82%,85%,100%{opacity:0}61%,83%{opacity:1}}.wink{animation:wink 5s step-end infinite}
@@ -90,7 +74,7 @@ export function renderAbout({ art, fonts }) {
 @keyframes light{0%,100%{opacity:.2}50%{opacity:.5}}.light{animation:light 2.2s ease-in-out infinite}
 @keyframes purr{0%,100%{transform:none}50%{transform:scaleY(1.025)}}.purr{animation:purr 1.7s ease-in-out infinite}`,
     defs: names.map((id) => image(id, art[id])).join(""),
-    body: `${ground()}
+    body: `${band(16, 23, (row) => (row < 9 ? JOINS.hq : JOINS.about))}
 ${stop("palm", cell(33.4), cell(4.55), 0.78, { cls: "rustle", style: `transform-origin:${cell(33.4)}px ${cell(4.55)}px` })}${stop("bench", cell(29.4), cell(4.55), 0.62)}<circle class="light" cx="${cell(26)}" cy="${cell(1.25)}" r="22" fill="${C.yellow}"/>${stop("lamp", cell(26), cell(4.55), 0.72)}
 ${billboard({ art, fonts, x: 390, y: 24, w: 200, h: 58, floor: cell(4.6), title: "ABOUT UTC", second: "EST. 2022" })}
 ${road(ROUTE)}

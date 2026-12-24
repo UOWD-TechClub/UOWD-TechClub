@@ -3,11 +3,15 @@
   <img align="top" src="assets/about.svg?v=21297239" width="846" alt="About UTC. A club run by students, for builders. Learn: workshops led by members, from first code to full-stack. Build: hackathons and team projects that ship. Connect: meetups and talks with members and industry.">
   <img align="top" src="assets/campus.svg?v=c1e2b2b6" width="846" alt="Our campus: the University of Wollongong in Dubai building in Dubai Knowledge Park, drawn from its real measurements. Students walk, read, ride a scooter and take selfies in front of it, and the path runs out through the front doors.">
   <img align="top" src="assets/team-core.svg?v=6dfaeb69" width="846" alt="Core team: Rohan Rao, President. Aaron Abraham, Vice President. Raheel Ahmed, Deputy President. Sumaiya Irfan, Secretary. Sanjar Ghazanfar, Coordinator.">
-  <img align="top" src="assets/team-programming.svg?v=e98bd7dc" width="846" alt="Programming team: Arshia Najafi, Head of Programming. Mahed Shenava, Deputy Head of Programming.">
-  <img align="top" src="assets/team-ai.svg?v=0738c4bd" width="846" alt="AI team: Bhargav, Head of AI. Sanmeet, Deputy Head of AI.">
-  <img align="top" src="assets/team-cyber.svg?v=8136b16a" width="846" alt="Cyber team: Suhayb, Head of Cyber. Maryam, Deputy Head of Cyber.">
-  <img align="top" src="assets/team-events.svg?v=5aa0233a" width="846" alt="Events team: Ishan, Head of Events. Rida, Deputy Head of Events.">
-  <img align="top" src="assets/team-media.svg?v=74cafdd1" width="846" alt="Media team: Anjali, Head of Media. Harshada, Deputy Head of Media. Maria, Deputy Head of Design.">
-  <img align="top" src="assets/team-projects.svg?v=6e848865" width="846" alt="Projects team: Ayaan Khan, Head of Projects. Lloyd Lewis, Project Lead. Navnisha Konath, Project Lead. Maximuz Dias, Project Lead.">
-  <img align="top" src="assets/team-research.svg?v=0f9099b7" width="846" alt="Research and Outreach team: Hani Moustafa, Research Director. Haniya Wasim, Head of Outreach. Iswarya K., Deputy Head of Outreach.">
+  <img align="top" src="assets/team-programming.svg?v=36a28f35" width="846" alt="Programming team: Arshia Najafi, Head of Programming. Mahed Shenava, Deputy Head of Programming.">
+  <img align="top" src="assets/team-ai.svg?v=74b6da06" width="846" alt="AI team: Bhargav, Head of AI. Sanmeet, Deputy Head of AI.">
+  <img align="top" src="assets/team-cyber.svg?v=72c61bf6" width="846" alt="Cyber team: Suhayb, Head of Cyber. Maryam, Deputy Head of Cyber.">
+  <img align="top" src="assets/team-events.svg?v=7d380847" width="846" alt="Events team: Ishan, Head of Events. Rida, Deputy Head of Events.">
+  <img align="top" src="assets/team-media.svg?v=de2fe808" width="846" alt="Media team: Anjali, Head of Media. Harshada, Deputy Head of Media. Maria, Deputy Head of Design.">
+  <img align="top" src="assets/team-projects.svg?v=377cc67e" width="846" alt="Projects team: Ayaan Khan, Head of Projects. Lloyd Lewis, Project Lead. Navnisha Konath, Project Lead. Maximuz Dias, Project Lead.">
+  <img align="top" src="assets/team-research.svg?v=d01ded52" width="846" alt="Research and Outreach team: Hani Moustafa, Research Director. Haniya Wasim, Head of Outreach. Iswarya K., Deputy Head of Outreach.">
+  <img align="top" src="assets/numbers.svg?v=1e3a9ebe" width="846" alt="The club in numbers, as an arcade where four machines count up: 60 members, 70 events, 8 teams, 3 awards. Founded in 2022.">
+  <img align="top" src="assets/story.svg?v=1b82dd04" width="846" alt="Our story, on five terraces with a club house that grows every year. 2022–23: about 10 students. 2023–24: 20 to 30 students. 2024–25: 50 students and Club of the Year. 2025–26: 60 students, Best Event and Innovation in Student Engagement. 2026 to now: Floor Wars, SecurityHQ, AI Festival, hackathon and Egg Drop.">
+  <img align="top" src="assets/events.svg?v=dc3066e0" width="846" alt="Our biggest events. UOWD Capture the Flag, 22 June 2026, with DEF-X and HackTheBox. The AI Challenge, 21 February 2025, with UOWD Alumni and Dubai Police. The Odoo Series, 1 to 8 June 2026, with Engineers Australia and Odoo. AI Innovators Hackathon, 22 January 2026, with UOWD Alumni and Kitty's Café.">
+  <img align="top" src="assets/github.svg?v=53ffc4ac" width="846" alt="The club on GitHub: a 3D commit graph of the last 12 weeks on a giant handheld console, where a snake eats every day's commits. Below it, the number of commits, repositories and contributors, and the languages. Updated every day.">
 </p>
