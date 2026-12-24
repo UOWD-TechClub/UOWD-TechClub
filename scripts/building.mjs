@@ -1,6 +1,7 @@
 // The university's building in Dubai Knowledge Park, in metres.
 //
-// The plan is the building's mapped footprint. Heights, slabs, columns, fins
+// The plan starts from the building's footprint, (c) OpenStreetMap contributors,
+// openstreetmap.org/copyright. Heights, slabs, columns, fins
 // and windows were measured from photos whose camera positions were solved
 // first, so every number below is a real size. x runs east, y runs north, z is
 // height above the entrance floor.
