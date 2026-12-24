@@ -2,6 +2,7 @@
 // winding around it.
 
 import { CROSSING, ROUND } from "../game/scene.mjs";
+import { BILLBOARD_ART, BILLBOARD_CSS, BILLBOARD_MOTION, billboard } from "./billboard.mjs";
 import { C, CELL, W, chamfer, image, logo, n, random, sprite, svg, text, textWidth } from "./lib.mjs";
 import { FOLK, JOINS, PATH_CSS, PATH_MOTION, journey, pace, road, traveller, walkerSprites } from "./path.mjs";
 
@@ -63,15 +64,14 @@ export function renderAbout({ art, fonts }) {
   }).join("");
 
   const stop = (id, x, y, s, extra) => `<ellipse cx="${x + 3}" cy="${y - 2}" rx="${n(art[id].w * s * 0.48)}" ry="4.5" fill="${NAVY}" fill-opacity=".35"/>${sprite(id, art[id], x, y, s, extra)}`;
-  const names = ["hero-a", "hero-b", "hero-c", "board", "lamp", "palm", "bench", "tree", "bush", "cat", ...walkerSprites(FOLK)];
+  const names = ["hero-a", "hero-b", "hero-c", ...BILLBOARD_ART, "lamp", "palm", "bench", "tree", "bush", "cat", ...walkerSprites(FOLK)];
   const walk = ROUTE.map(([x, y], i) => [x, i === 0 ? 0 : i === ROUTE.length - 1 ? H + 42 : y + 8]);
-  const boardX = cell(20.5), boardY = cell(4.6);
 
   return svg({
     w: W, h: H,
     title: "About UTC. A club run by students, for builders. Learn: workshops led by members, from first code to full-stack. Build: hackathons and team projects that ship. Connect: meetups and talks with members and industry.",
-    css: `${PATH_CSS}.say,.wink,.mark,.pick,.glint{opacity:0}.first{opacity:1}`,
-    motion: `${PATH_MOTION}${journey("trip", walk, ROUND, 1)}
+    css: `${PATH_CSS}${BILLBOARD_CSS}.say,.wink,.mark,.pick,.glint{opacity:0}.first{opacity:1}`,
+    motion: `${PATH_MOTION}${BILLBOARD_MOTION}${journey("trip", walk, ROUND, 1)}
 @keyframes loose{0%,45%{opacity:1}55%,90%{opacity:0}100%{opacity:1}}.loose{animation:loose 5s linear infinite}
 @keyframes glint{0%,100%{opacity:0}45%,55%{opacity:.8}}.glint{animation:glint 6s linear infinite}
 @keyframes wave{0%,100%{transform:translateY(calc(var(--a)*-1))}50%{transform:translateY(var(--a))}}.wave{animation:wave 1.5s ease-in-out infinite}
@@ -90,7 +90,7 @@ export function renderAbout({ art, fonts }) {
     defs: names.map((id) => image(id, art[id])).join(""),
     body: `${ground()}
 ${stop("palm", cell(33.4), cell(4.55), 0.78, { cls: "rustle", style: `transform-origin:${cell(33.4)}px ${cell(4.55)}px` })}${stop("bench", cell(29.4), cell(4.55), 0.62)}<circle class="light" cx="${cell(26)}" cy="${cell(1.25)}" r="22" fill="${C.yellow}"/>${stop("lamp", cell(26), cell(4.55), 0.72)}
-${stop("board", boardX, boardY, 1.02)}${text(mono, ">_ ABOUT UTC", boardX, boardY - 62, 13.5, { fill: "#fff", anchor: "middle" })}
+${billboard({ art, fonts, x: 390, y: 24, w: 200, h: 58, floor: cell(4.6), title: "ABOUT UTC", second: "EST. 2022" })}
 ${road(ROUTE)}
 ${FOLK.map((who, i) => traveller("trip", who, SIZE, STEP, n(CROSSING + i * 14 - ROUND))).join("")}
 <path d="${chamfer(BOX.x, BOX.y + 7, BOX.w, BOX.h, 22)}" fill="#8fb0f5" stroke="${NAVY}" stroke-width="4"/><path d="${chamfer(BOX.x, BOX.y, BOX.w, BOX.h, 22)}" fill="#fff" stroke="${NAVY}" stroke-width="4"/>
