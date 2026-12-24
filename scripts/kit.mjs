@@ -10,6 +10,7 @@ const json = (path) => JSON.parse(readFileSync(root + path, "utf8"));
 export const fonts = {
   head: json("src/fonts/chakra-petch.json"),
   mono: json("src/fonts/jetbrains-mono.json"),
+  sign: json("src/fonts/source-serif.json"),
 };
 
 export const art = {};

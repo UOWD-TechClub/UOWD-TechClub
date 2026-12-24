@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { FRESH, renderScene } from "../game/scene.mjs";
 import { renderAbout } from "./about.mjs";
+import { renderCampus } from "./campus.mjs";
 import { art, fonts, root } from "./kit.mjs";
 
 const kit = { art, fonts };
@@ -21,5 +22,6 @@ const save = (name, picture) => {
 
 save("hq", renderScene(FRESH, kit));
 save("about", renderAbout(kit));
+save("campus", renderCampus(kit).picture);
 
 writeFileSync(`${root}README.md`, readme);

@@ -10,7 +10,7 @@ const NAVY = "#0a1660";
 export const ROAD = 3 * CELL;
 
 /** Where the path crosses from one picture into the next, in page pixels. */
-export const JOINS = { hq: 14.5 * CELL, about: 17.5 * CELL };
+export const JOINS = { hq: 14.5 * CELL, about: 17.5 * CELL, campus: 16.5 * CELL };
 
 /**
  * A paved stretch along `points` (its centre line). Corners are cut at 45
@@ -59,16 +59,20 @@ export const pace = (step) => (2 * LEG * Math.sin((SWING * Math.PI) / 180)) / (s
 /**
  * Runs a loop of keyframes along a route, turning the walker at each corner.
  * `shown` limits which part of the route they are drawn on, so the same person
- * can pass from behind something to in front of it.
+ * can pass from behind something to in front of it. A stop can carry a size as
+ * its third number: people get smaller, and cover less ground, further away.
  */
 export function journey(name, route, seconds, share, shown = [0, 1]) {
-  const length = route.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot(x - route[i][0], y - route[i][1]), 0);
+  const sized = route.some((stop) => stop.length > 2), leg = ([x, y, k = 1], [u, v, m = 1]) => Math.hypot(u - x, v - y) / ((k + m) / 2);
+  const length = route.slice(1).reduce((sum, stop, i) => sum + leg(route[i], stop), 0);
   let done = 0;
   const at = (v) => `${Math.round(v * share * 1e4) / 100}%`;
   const move = [], turns = [];
-  route.forEach(([x, y], i) => {
-    if (i) done += Math.hypot(x - route[i - 1][0], y - route[i - 1][1]);
-    move.push(`${at(done / length)}{transform:translate(${n(x)}px,${n(y)}px)}`);
+  const put = ([x, y, k]) => `transform:translate(${n(x)}px,${n(y)}px)${sized ? ` scale(${n(k)})` : ""}`;
+  route.forEach((stop, i) => {
+    const [x, y] = stop;
+    if (i) done += leg(route[i - 1], stop);
+    move.push(`${at(done / length)}{${put(stop)}}`);
     if (i < route.length - 1) turns.push([done / length, route[i + 1][0] - x, route[i + 1][1] - y]);
   });
   const facing = (dx, dy) => (Math.abs(dx) <= Math.abs(dy) ? "front" : dx > 0 ? "right" : "left");
@@ -79,13 +83,23 @@ export function journey(name, route, seconds, share, shown = [0, 1]) {
     });
     return `@keyframes ${name}-${view}{${frames.join("")}${at(1)},100%{opacity:0}}.${name}-${view}{animation:${name}-${view} ${seconds}s step-end infinite}`;
   });
-  return `@keyframes ${name}{${move.join("")}100%{transform:translate(${route.at(-1).map(n).join("px,")}px)}}.${name}{animation:${name} ${seconds}s linear infinite}${views.join("")}`;
+  return `@keyframes ${name}{${move.join("")}100%{${put(route.at(-1))}}}.${name}{animation:${name} ${seconds}s linear infinite}${views.join("")}`;
 }
 
 /** One person on a journey, drawn once for each way they can face. */
 export function traveller(name, [sideId, frontId], size, step, delay) {
   const late = `style="animation-delay:${delay}s"`;
   return `<g class="${name}" ${late}><g transform="scale(${size})"><g class="${name}-front view" ${late}>${front(frontId, step)}</g><g class="${name}-right view" ${late}>${side(sideId, step)}</g><g class="${name}-left view" ${late}><g transform="scale(-1 1)">${side(sideId, step)}</g></g></g></g>`;
+}
+
+/** Someone walking to a spot and back again, for as long as the picture is open. */
+export function stroll({ id, name = id, step, from, to, size, begin }) {
+  const at = ([x, y], turn) => `transform:translate(${n(x)}px,${n(y)}px) scaleX(${turn})`, seconds = (Math.hypot(to[0] - from[0], to[1] - from[1]) / (pace(step) * size)) * 2;
+  return {
+    body: `<g class="${name}"><g transform="scale(${size})">${side(id, step)}</g></g>`,
+    css: `.${name}{${at([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], 1)}}`,
+    motion: `@keyframes ${name}{0%{${at(from, 1)}}49.8%{${at(to, 1)}}50%{${at(to, -1)}}99.8%{${at(from, -1)}}100%{${at(from, 1)}}}.${name}{animation:${name} ${n(seconds)}s linear ${begin}s infinite}`,
+  };
 }
 
 export const PATH_CSS = ".view{opacity:0}";
