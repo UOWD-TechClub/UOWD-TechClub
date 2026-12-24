@@ -14,12 +14,10 @@ export const fonts = {
 
 export const art = {};
 for (const file of readdirSync(`${root}src/art`)) {
-  if (!file.endsWith(".png")) continue;
-  const png = readFileSync(`${root}src/art/${file}`);
-  // A PNG keeps its size in the first header block.
-  art[file.slice(0, -4)] = {
-    w: png.readUInt32BE(16),
-    h: png.readUInt32BE(20),
-    src: `data:image/png;base64,${png.toString("base64")}`,
-  };
+  const [, name, type] = file.match(/^(.+)\.(png|webp)$/) ?? [];
+  if (!name) continue;
+  const data = readFileSync(`${root}src/art/${file}`);
+  // Both formats keep the picture's size at a fixed spot in the header.
+  const size = type === "png" ? [data.readUInt32BE(16), data.readUInt32BE(20)] : [data.readUIntLE(24, 3) + 1, data.readUIntLE(27, 3) + 1];
+  art[name] = { w: size[0], h: size[1], src: `data:image/${type};base64,${data.toString("base64")}` };
 }

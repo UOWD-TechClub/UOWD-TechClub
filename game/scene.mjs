@@ -17,7 +17,7 @@ const SPRITES = [
   "tablet-a", "tablet-b", "laptop-a", "laptop-b", "singer-a", "singer-b", "crowd1-a", "crowd1-b", "crowd2-a", "crowd2-b",
   "cameraman-a", "cameraman-b", "clapper-a", "clapper-b", "wrench-a", "wrench-b", "scope-a", "scope-b", "clipboard-a", "clipboard-b",
   "robot-a", "robot-b", "rocket", "rocket-fly", "rubble1", "rubble2", "rubble3",
-  "walker1-a", "walker1-b", "walker1-c", "walker1-d", "walker2-a", "walker2-b", "walker2-c", "walker2-d",
+  "walker1", "walker2", "mic",
 ];
 
 /** The bug's pieces: where each sits in its 1536 x 1024 drawing, and the joint it turns on. */
@@ -52,15 +52,16 @@ ${part("leg-1", "tap")}${part("leg-3", "tap", "animation-duration:1.7s;animation
 
 /** Things that keep moving in each room, whether or not anyone clicks. */
 function rooms(art) {
-  const p = (name, x, y, opt) => poses(name, art, x, y, 0.64, opt);
+  const shade = (x, y, w = 27) => `<ellipse cx="${x + 7}" cy="${y - 4}" rx="${w}" ry="${n(w * 0.3)}" fill="${C.navy}" fill-opacity=".26"/>`;
+  const p = (name, x, y, opt) => shade(x, y) + poses(name, art, x, y, 0.64, opt);
   const rnd = random(7);
   const code = (cls) => Array.from({ length: 9 }, (_, i) => `<rect class="${cls}" x="${3 + (i % 3) * 4}" y="${3 + i * 6}" width="${n(9 + rnd() * 18)}" height="3" fill="${[C.green, C.sky, C.yellow][i % 3]}"/>`).join("");
   const screen = (id, a, b, c) => `<g transform="${onto(a, b, c, 40, 22)}" clip-path="url(#mon)"><rect width="40" height="22" fill="${C.navy}"/><g class="scroll" style="animation-delay:-${id}s">${code("")}<g transform="translate(0 54)">${code("")}</g></g></g>`;
   const led = (x, y, i) => `<rect class="blink" style="animation-delay:-${n((i * 0.37) % 1.6)}s;animation-duration:${n(0.7 + ((i * 7) % 5) * 0.22)}s" x="${x - 3}" y="${y - 3}" width="6" height="6" fill="${i % 4 === 1 ? C.yellow : C.green}"/>`;
   const leds = [[1106, 513], [1106, 531], [1106, 547], [1106, 561], [1133, 515], [1133, 533], [1133, 548], [1133, 563], [1183, 519], [1183, 537], [1183, 554], [1183, 569], [1211, 524], [1211, 541], [1211, 558], [1211, 572]];
   const bars = Array.from({ length: 11 }, (_, i) => `<rect class="eq" style="animation-delay:-${n((i * 0.29) % 1)}s;animation-duration:${n(0.5 + ((i * 3) % 4) * 0.13)}s" x="${5 + i * 13}" y="14" width="8" height="58" fill="${i % 2 ? C.bright : C.cobalt}"/>`).join("");
-  const bubble = (x, y, mark, delay, flip) => `<g class="say" style="transform-origin:${x}px ${y}px;animation-delay:-${delay}s"><path d="M${x - 20} ${y - 44}h40v26h-${flip ? 14 : 22}l${flip ? 4 : -4} 12l${flip ? -12 : 12} -12h-${flip ? 14 : 6}z" fill="#fff" stroke="${C.navy}" stroke-width="4" stroke-linejoin="round"/>${mark}</g>`;
-  const dots = (x, y) => [-9, 0, 9].map((d) => `<rect x="${x + d - 2.5}" y="${y - 33}" width="5" height="5" fill="${C.cobalt}"/>`).join("");
+  const bubble = (x, y, mark, delay, flip) => `<g class="say" style="transform-origin:${x}px ${y}px;animation-delay:-${delay}s"><path d="M${x - 16} ${y - 32}h32v19h-${flip ? 10 : 18}l${flip ? 3 : -3} 10l${flip ? -11 : 11} -10h-${flip ? 14 : 6}z" fill="#fff" stroke="${C.navy}" stroke-width="3.5" stroke-linejoin="round"/>${mark}</g>`;
+  const dots = (x, y) => [-8, 0, 8].map((d) => `<rect x="${x + d - 2}" y="${y - 25}" width="4" height="4" fill="${C.cobalt}"/>`).join("");
   const note = (x, y, d, c) => `<path class="float" style="animation-delay:-${d}s" d="M${x} ${y}v-20l14 -5v19" fill="none" stroke="${c}" stroke-width="4"/><path class="float" style="animation-delay:-${d}s" d="M${x - 8} ${y - 3}h8v7h-8zM${x + 6} ${y - 8}h8v7h-8z" fill="${c}"/>`;
   const lit = [[[170, 808], [213, 813], [170, 842]], [[243, 817], [286, 822], [243, 851]], [[315, 825], [359, 830], [315, 859]], [[851, 883], [895, 888], [851, 917]], [[925, 890], [969, 895], [925, 925]], [[999, 898], [1044, 903], [999, 932]]]
     .map(([a, b, c], i) => `<g class="lamp" style="animation-delay:-${n((i * 2.7) % 9)}s" transform="${onto(a, b, c, 43, 34)}"><rect width="43" height="34" fill="${C.yellow}"/><path d="M14 34v-9h3v-5h9v5h3v9z" fill="${C.navy}"/></g>`).join("");
@@ -71,19 +72,20 @@ function rooms(art) {
 <g class="ring"><path d="M1296 484l34 12v30q0 24 -34 38q-34 -14 -34 -38v-30z" fill="none" stroke="${C.cobalt}" stroke-width="5"/></g>
 <g transform="${onto([158, 590], [310, 605], [158, 666], 152, 76)}" clip-path="url(#stage)">${bars}</g>
 <g class="beam-l">${poly([[143, 566], [176, 690], [226, 694]], `fill="${C.yellow}" fill-opacity=".5"`)}</g><g class="beam-r">${poly([[326, 588], [250, 700], [300, 704]], `fill="${C.pink}" fill-opacity=".38"`)}</g>
-${p("core1", 243, 484, { every: 2.6 })}${p("core2", 384, 487, { every: 2.6, delay: 1.3 })}${p("back", 314, 522, { every: 3.4, delay: 0.6 })}
-${bubble(262, 402, dots(262, 402), 0)}${bubble(366, 404, dots(366, 404), 2, true)}
-${p("girl", 482, 531, { every: 0.9 })}${p("gunner", 540, 551, { every: 2.2 })}
-${p("hijabi", 796, 577, { every: 1 })}<g class="hover">${poses("robot", art, 893, 588, 0.84, { every: 1.4 })}</g>${p("tablet", 972, 602, { every: 1.1 })}
-${p("back", 1163, 640, { every: 4.2, delay: 1 })}${p("laptop", 1256, 652, { every: 0.5 })}
+<use href="#mic" x="230" y="624"/>
+<g clip-path="url(#back-row)">${p("core1", 236, 488, { every: 2.6 })}${p("core2", 388, 492, { every: 2.6, delay: 1.3 })}${p("back", 314, 512, { every: 3.4, delay: 0.6 })}
+${bubble(250, 408, dots(250, 408), 0)}${bubble(376, 412, dots(376, 412), 2, true)}
+${p("girl", 484, 531, { every: 0.9 })}${p("gunner", 542, 545, { every: 2.2 })}
+${p("hijabi", 796, 577, { every: 1 })}${shade(893, 592, 40)}<g class="hover">${poses("robot", art, 893, 588, 0.84, { every: 1.4 })}</g>${p("tablet", 970, 601, { every: 1.1 })}
+${p("back", 1150, 626, { every: 4.2, delay: 1 })}${p("laptop", 1252, 639, { every: 0.5 })}</g>
 ${p("singer", 200, 702, { every: 0.8 })}${note(286, 640, 0, C.cobalt)}${note(140, 640, 1.2, C.pink)}
 <g clip-path="url(#crowd)">${p("crowd1", 146, 792, { every: 0.8 })}${p("crowd2", 226, 802, { every: 0.8, delay: 0.4 })}</g>
-${p("cameraman", 406, 768, { every: 2.4 })}${p("clapper", 552, 790, { every: 1.6 })}
+<g clip-path="url(#front-row)">${p("cameraman", 406, 768, { every: 2.4 })}${p("clapper", 552, 783, { every: 1.6 })}
 <circle class="blink" cx="487" cy="684" r="5" fill="${C.red}"/>
 <g class="flash" style="transform-origin:602px 660px"><path d="M602 612l10 32 32 -12 -18 28 28 16 -34 4 6 34 -24 -24 -24 24 6 -34 -34 -4 28 -16 -18 -28 32 12z" fill="${C.yellow}"/><path d="M583 640l38 5v33l-38 -5z" fill="#fff"/></g>
-${p("wrench", 700, 800, { every: 0.7 })}${p("laptop", 914, 806, { every: 0.6, delay: 0.3 })}
+${p("wrench", 692, 793, { every: 0.7 })}${p("laptop", 900, 810, { every: 0.6, delay: 0.3 })}
 <g class="shake"><g class="flame" style="transform-origin:800px 762px"><path d="M786 758h28l-4 16 -10 14 -10 -14z" fill="${C.orange}"/><path d="M793 758h14l-3 9 -4 8 -4 -8z" fill="${C.yellow}"/></g>${sprite("rocket", art.rocket, 800, 764, 0.62)}</g>
-${p("scope", 1024, 850, { every: 3.2 })}${p("clipboard", 1184, 874, { every: 1.8 })}
+${p("scope", 1024, 848, { every: 3.2 })}${p("clipboard", 1184, 864, { every: 1.8 })}</g>
 ${[[1212, 742, 0], [1222, 740, 0.7], [1255, 742, 0.35], [1266, 740, 1.05]].map(([x, y, d]) => `<rect class="fizz" style="animation-delay:-${d}s" x="${x}" y="${y}" width="6" height="6" fill="${x > 1240 ? C.pink : "#19d5e8"}"/>`).join("")}
 ${[[1158, 712, 0], [1172, 730, 0.5], [1150, 694, 1]].map(([x, y, d]) => `<path class="twinkle" style="transform-origin:${x}px ${y}px;animation-delay:-${d}s" d="M${x} ${y - 10}l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="${C.yellow}" stroke="${C.navy}" stroke-width="2"/>`).join("")}
 ${lit}`;
@@ -175,19 +177,15 @@ function hud({ boss, hp, max, last, top, squashed }, kit) {
   const ticks = Array.from({ length: 9 }, (_, i) => `<rect x="${n(bx + (bw / 10) * (i + 1) - 1.5)}" y="${by}" width="3" height="${bh}" fill="${C.cobalt}"/>`).join("");
   const fmt = (v) => String(Math.max(0, Math.round(v))).replace(/\B(?=(\d{3})+$)/g, ",");
   const tag = text(fonts.mono, ">_ DEFEND UTC HQ", 36, 180, 34);
-  const hint = "CLICK A ROOM TO ATTACK";
-  const hx = SW / 2 - textWidth(fonts.mono, `${hint}_`, 36) / 2 - 70, hw = textWidth(fonts.mono, hint, 36);
   const lead = top && teamById[top.team].name, chip = top && Math.max(300, 144 + textWidth(fonts.head, lead, 27) + 34 + textWidth(fonts.mono, fmt(top.damage), 22) - 20);
   const best = top && `<g><path d="${chamfer(38, 204, chip, 48, [0, 14, 0, 14])}" fill="${C.cobalt}"/>${text(fonts.mono, "TOP", 56, 237, 24, { fill: C.sky })}<rect class="blink" x="112" y="217" width="20" height="20" fill="${teamById[top.team].colour}"/>${text(fonts.head, lead, 144, 237, 27, { fill: "#fff" })}${text(fonts.mono, fmt(top.damage), 38 + chip - 18, 237, 22, { fill: "#fff", anchor: "end" })}</g>`;
-  return `${logo(42, 23, 258, C.cobalt, { cursor: "cursor" })}${tag}<rect class="cursor" x="${n(44 + textWidth(fonts.mono, ">_ DEFEND UTC HQ", 34))}" y="154" width="18" height="28" fill="${C.cobalt}"/>
+  return `${logo(42, 23, 258, C.cobalt)}${tag}<rect class="cursor" x="${n(44 + textWidth(fonts.mono, ">_ DEFEND UTC HQ", 34))}" y="154" width="18" height="28" fill="${C.cobalt}"/>
 ${best || ""}
 <path d="${chamfer(x, y, w, h, [12, 12, 30, 30])}" fill="${C.cobalt}"/>${text(fonts.head, bossName(boss), x + w / 2, y + 44, size, { fill: "#fff", anchor: "middle" })}
 <rect x="${bx - 5}" y="${by - 5}" width="${bw + 10}" height="${bh + 10}" fill="none" stroke="#fff" stroke-width="4"/>
 <rect x="${bx}" y="${by}" width="${n(bw * now)}" height="${bh}" fill="#fff"/><rect class="drain" style="transform-origin:${n(bx + bw * now)}px 0" x="${n(bx + bw * now)}" y="${by}" width="${n(bw * (was - now))}" height="${bh}" fill="${C.red}"/>${ticks}
 ${text(fonts.mono, `${fmt(hp)} / ${fmt(max)}`, x + w / 2, y + 126, 30, { fill: "#fff", anchor: "middle" })}
-${text(fonts.mono, `${hint}`, hx, 1004, 36)}<rect class="cursor" x="${n(hx + hw + 4)}" y="999" width="20" height="6" fill="${C.cobalt}"/>
-${text(fonts.mono, "LAST HIT", 36, 972, 24, { fill: C.bright })}${text(fonts.head, `${teamById[last.team].name} -${last.damage}`, 36, 1004, 30)}
-${text(fonts.mono, "SQUASHED", 1500, 972, 24, { fill: C.bright, anchor: "end" })}${text(fonts.head, String(squashed), 1500, 1004, 32, { anchor: "end" })}`;
+${squashed ? text(fonts.mono, "SQUASHED", 1500, 972, 24, { fill: C.bright, anchor: "end" }) + text(fonts.head, String(squashed), 1500, 1004, 32, { anchor: "end" }) : ""}`;
 }
 
 /** White page, faint grid, and the site's cobalt cells creeping in from the top. */
@@ -200,12 +198,34 @@ function backdrop() {
 ${lit.map(([c, r], i) => cell(c, r, "cell", i % 3 ? "#d3defc" : C.sky)).join("")}${solid.map(([c, r]) => `<rect x="${n(c * CELL)}" y="${n(r * CELL)}" width="${n(CELL + 0.4)}" height="${n(CELL + 0.4)}" fill="${C.cobalt}"/>`).join("")}${loose.map(([c, r]) => cell(c, r, "loose", C.cobalt)).join("")}`;
 }
 
-function strollers(art) {
-  const walker = (name, flip, cls) => `<g class="${cls}">${["a", "b", "c", "d"].map((f, i) => sprite(`${name}-${f}`, art[`${name}-${f}`], 0, 0, 0.62, { flip, cls: `step${i === 1 ? " still" : ""}`, style: `animation-delay:${n(i * 0.15 - 0.6)}s` })).join("")}</g>`;
-  return walker("walker1", false, "go") + walker("walker2", true, "back");
+/**
+ * Someone walking up and down in front of the building. The legs swing from the
+ * hip, and the pace is set by the length of the step, so the feet don't slide.
+ */
+const LEG = 27, SWING = 27, WALK = 0.62;
+const STROLLERS = [
+  { id: "walker1", hip: [30, 77], step: 0.72, start: 890, slope: 0.096, begin: -6 },
+  { id: "walker2", hip: [27, 82], step: 0.84, start: 902, slope: 0.09, begin: -41 },
+];
+const X0 = 96, X1 = 1176;
+
+function strollers() {
+  const leg = (cls, fill, step, late) => `<g class="${cls}" style="animation-duration:${step}s;animation-delay:${n(late ? -step / 2 : 0)}s"><path d="M-8 -4H8V19H-8Z" fill="${C.navy}"/><path d="M-5 -4H5V17H-5Z" fill="${fill}"/><path d="M-8 18H9L12 21V${LEG}H-8Z" fill="#050d36"/></g>`;
+  return STROLLERS.map(({ id, hip, step }) => `<g class="${id}"><g transform="scale(${WALK})"><ellipse cx="2" cy="0" rx="26" ry="6" fill="${C.navy}" fill-opacity=".45"/><g class="bob" style="animation-duration:${n(step / 2)}s"><g transform="translate(0 ${-LEG})">${leg("leg", "#0b36b4", step, true)}${leg("leg", C.cobalt, step, false)}</g><use href="#${id}" x="${-hip[0]}" y="${-LEG - hip[1]}"/></g></g></g>`).join("");
 }
 
-const CSS = `${FLIP_CSS}.lamp,.flash,.room,.shot,.pop,.hurt,.spark,.step,.ring,.cell,.dust{opacity:0}.still{opacity:1}.go{transform:translate(330px,918px)}.back{transform:translate(1010px,980px)}`;
+function strollMotion() {
+  // Two steps cover twice the gap between the feet at full stretch.
+  const stride = 2 * LEG * Math.sin((SWING * Math.PI) / 180) * WALK;
+  return `@keyframes leg{0%{transform:rotate(-${SWING}deg)}50%{transform:rotate(${SWING}deg)}64%{transform:rotate(14deg) scaleY(.8)}82%{transform:rotate(-16deg) scaleY(.82)}100%{transform:rotate(-${SWING}deg)}}.leg{animation:leg .8s linear infinite}
+@keyframes bob{0%,100%{transform:translateY(3px)}50%{transform:none}}.bob{animation:bob .4s ease-in-out infinite}` +
+    STROLLERS.map(({ id, step, start, slope, begin }) => {
+      const at = (x, turn) => `transform:translate(${x}px,${n(start + (x - X0) * slope)}px) scaleX(${turn})`;
+      return `@keyframes ${id}{0%{${at(X0, 1)}}49.8%{${at(X1, 1)}}50%{${at(X1, -1)}}99.8%{${at(X0, -1)}}100%{${at(X0, 1)}}}.${id}{animation:${id} ${n(((X1 - X0) / (stride / (step / 2))) * 2)}s linear ${begin}s infinite}`;
+    }).join("");
+}
+
+const CSS = `${FLIP_CSS}.lamp,.flash,.room,.shot,.pop,.hurt,.spark,.ring,.cell,.dust{opacity:0}.walker1{transform:translate(330px,909px)}.walker2{transform:translate(1010px,983px)}`;
 
 function motion(hits, killed) {
   const shake = [...hits.map((t) => [t, 9]), [BIG + 0.2, 26]].sort((a, b) => a[0] - b[0]);
@@ -235,9 +255,7 @@ function motion(hits, killed) {
 @keyframes lamp{0%,48%{opacity:0}50%,96%{opacity:1}98%,100%{opacity:0}}.lamp{animation:lamp 9s linear infinite}
 @keyframes cell{0%,100%{opacity:0}40%,60%{opacity:.9}}.cell{animation:cell 5s linear infinite}
 @keyframes loose{0%,45%{opacity:1}55%,90%{opacity:0}100%{opacity:1}}.loose{animation:loose 5s linear infinite}
-@keyframes step{0%,24.99%{opacity:1}25%,100%{opacity:0}}.step{animation:step .6s linear infinite}
-@keyframes go{0%{transform:translate(70px,893px);opacity:0}2%{opacity:1}98%{opacity:1}100%{transform:translate(1190px,996px);opacity:0}}.go{animation:go 24s linear infinite}
-@keyframes back{0%{transform:translate(1200px,998px);opacity:0}2%{opacity:1}98%{opacity:1}100%{transform:translate(80px,895px);opacity:0}}.back{animation:back 31s linear -9s infinite}
+${strollMotion()}
 @keyframes tumble{0%,70%,100%{transform:none}78%{transform:translate(6px,-34px) rotate(24deg)}88%{transform:translate(3px,0) rotate(4deg)}92%{transform:translate(2px,-7px)}}.tumble{animation:tumble 3.4s ease-in-out infinite}
 @keyframes fall{0%{transform:none;opacity:0}5%{opacity:1}30%{transform:translateY(120px) rotate(80deg);opacity:1}40%,100%{transform:translateY(120px) rotate(80deg);opacity:0}}.fall{animation:fall 5s ease-in infinite}
 @keyframes room{0%{opacity:1}7%,100%{opacity:0}}.room{animation:room ${LOOP}s linear infinite}
@@ -263,13 +281,15 @@ export const FRESH = { boss: 0, hp: 5000, max: 5000, squashed: 0, top: null, las
 export function renderScene(state, kit) {
   const { art } = kit, fight = skirmish(state.last.team);
   const defs = SPRITES.map((id) => image(id, art[id])).join("") + Object.keys(BUG).map((id) => image(`bug-${id}`, art[`bug-${id}`])).join("") + image("plate", art.plate) +
-    `<clipPath id="mon"><rect width="40" height="22"/></clipPath><clipPath id="stage"><rect width="152" height="76"/></clipPath><clipPath id="crowd"><path d="M60 560H330V776L78 747L60 736Z"/></clipPath>
+    `<clipPath id="mon"><rect width="40" height="22"/></clipPath><clipPath id="stage"><rect width="152" height="76"/></clipPath><clipPath id="crowd"><path d="M60 560H330V776L90 747L60 736Z"/></clipPath>
+<clipPath id="back-row"><path d="M0 0H1536V676L1290 650L1060 620L760 578L480 540L200 499L0 471Z"/></clipPath>
+<clipPath id="front-row"><path d="M0 0H1536V909L1200 872L900 840L720 820L708 804L650 798L512 786L495 795L360 780L0 740Z"/></clipPath>
 <filter id="white"><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/></filter>`;
   const stones = [["rubble1", 925, 372, 0.44, 0], ["rubble3", 1052, 398, 0.5, 1.1], ["rubble2", 1262, 432, 0.46, 2], ["rubble1", 1342, 452, 0.4, 0.6], ["rubble3", 842, 352, 0.4, 1.7]];
   const body = `${backdrop()}
 <use href="#plate" y="${PLATE_Y}"/>
 ${rooms(art)}
-${strollers(art)}
+${strollers()}
 <g class="${state.last.killed ? "land" : ""}">${bug()}</g>
 ${stones.map(([id, x, y, k, d]) => sprite(id, art[id], x, y, k, { cls: "tumble", style: `transform-origin:${x}px ${y - 16}px;animation-delay:-${d}s` })).join("")}
 ${[[1020, 432, 0], [1234, 438, 2.1]].map(([x, y, d]) => sprite("rubble3", art.rubble3, x, y, 0.28, { cls: "fall dust", style: `transform-origin:${x}px ${y - 10}px;animation-delay:-${d}s` })).join("")}
