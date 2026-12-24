@@ -10,19 +10,31 @@ const NAVY = "#0a1660";
 export const ROAD = 3 * CELL;
 
 /** Where the path crosses from one picture into the next, in page pixels. */
-export const JOINS = { hq: 14.5 * CELL, about: 17.5 * CELL, campus: 16.5 * CELL };
+export const JOINS = { hq: 14.5 * CELL, about: 2.5 * CELL, campus: 2.5 * CELL };
+
+/** Moves every edge of a convex shape inwards by `d`. The corners run clockwise. */
+function inset(pts, d) {
+  const edges = pts.map(([x, y], i) => { const [u, v] = pts[(i + 1) % pts.length], l = Math.hypot(u - x, v - y), nx = -(v - y) / l, ny = (u - x) / l; return [nx, ny, nx * x + ny * y + d]; });
+  return edges.map(([a, b, c], i) => { const [e, f, g] = edges[(i + edges.length - 1) % edges.length], k = a * f - b * e; return [(c * f - b * g) / k, (a * g - c * e) / k]; });
+}
 
 /**
- * A paved stretch along `points` (its centre line). Corners are cut at 45
- * degrees, like the logo. `k` is how many units make one page pixel.
+ * Paved stretches, each along its centre line. Corners are cut at 45 degrees,
+ * like the logo. Stretches that meet flow into each other, and the last one
+ * keeps its paving where they cross. `pads` are paved shapes to join in, and
+ * `k` is how many units make one page pixel. The dashes follow `guides`.
  */
-export function road(points, k = 1) {
-  const d = `M${points.map((p) => p.map(n).join(" ")).join("L")}`;
-  const line = (width, colour, extra = "") => `<path d="${d}" stroke="${colour}" stroke-width="${n(width * k)}"${extra}/>`;
+export function road(lines, k = 1, pads = [], guides = lines) {
+  if (!Array.isArray(lines[0][0])) lines = guides = [lines];
+  const track = (pts) => `M${pts.map((q) => q.map(n).join(" ")).join("L")}`, all = lines.map(track).join("");
+  const line = (d, width, colour, extra = "") => `<path d="${d}" stroke="${colour}" stroke-width="${n(width * k)}"${extra}/>`;
   const dash = (on, off) => ` stroke-dasharray="${n(on * k)} ${n(off * k)}"`;
-  return `<g fill="none" stroke-linejoin="bevel"><g transform="translate(0 ${n(6 * k)})">${line(ROAD + 7, NAVY)}${line(ROAD, "#8fb0f5")}</g>
-${line(ROAD + 7, NAVY)}${line(ROAD, "#fff")}${line(ROAD - 9, "#c5d5fb")}${line(ROAD - 13, "#f4f7ff")}${line(ROAD - 13, "#d5e0fc", dash(2, CELL - 2))}
-<g class="dash" style="--dash:${n(-2 * CELL * k)}px">${line(4.5, C.cobalt, dash(12, CELL - 12))}</g></g>`;
+  const pad = (d, colour, edge = "") => (pads.length ? `<path d="${pads.map((q) => `${track(d ? inset(q, d * k) : q)}Z`).join("")}" fill="${colour}"${edge}/>` : "");
+  const navy = ` stroke="${NAVY}" stroke-width="${n(7 * k)}"`;
+  return `<g fill="none" stroke-linejoin="bevel"><g transform="translate(0 ${n(6 * k)})">${line(all, ROAD + 7, NAVY)}${pad(0, NAVY, navy)}${line(all, ROAD, "#8fb0f5")}${pad(0, "#8fb0f5")}</g>
+${line(all, ROAD + 7, NAVY)}${pad(0, NAVY, navy)}${line(all, ROAD, "#fff")}${pad(0, "#fff")}${line(all, ROAD - 9, "#c5d5fb")}${pad(4.5, "#c5d5fb")}
+${line(all, ROAD - 13, "#f4f7ff")}${pad(6.5, "#f4f7ff")}${lines.map((pts) => `${line(track(pts), ROAD - 13, "#f4f7ff")}${line(track(pts), ROAD - 13, "#d5e0fc", dash(2, CELL - 2))}`).join("")}${pad(6.5, "#f4f7ff", ` stroke="#f4f7ff" stroke-width="${n(k)}"`)}
+<g class="dash" style="--dash:${n(-2 * CELL * k)}px">${line(guides === lines ? all : guides.map(track).join(""), 4.5, C.cobalt, dash(12, CELL - 12))}</g></g>`;
 }
 
 /**
@@ -30,12 +42,13 @@ ${line(ROAD + 7, NAVY)}${line(ROAD, "#fff")}${line(ROAD - 9, "#c5d5fb")}${line(R
  * except the ones marked true, whose art is mirrored. The body is one picture;
  * the legs are separate, so they can step.
  */
-const SIDE = { walker1: [28.6, 74], walker2: [25.8, 78], walker3: [45.3, 71.6], walker4: [52.9, 71.2, true], walker5: [41, 72.4, true] };
+const SIDE = { walker1: [28.6, 74], walker2: [25.8, 78], walker3: [45.3, 71.6], walker4: [52.9, 71.2, true], walker5: [41, 72.4, true], walker6: [23.1, 71.9, true], walker7: [26.6, 70.5, true], walker8: [24, 73.6, true] };
 const FRONT = { front1: [23, 101.3], front2: [24.7, 100], front3: [33.6, 99.6], front4: [24.7, 101.5], front5: [26.1, 99.1], front6: [24, 101.3] };
 const LEG = 26, SWING = 27;
 
 /** Same person from the side and from the front. */
 export const FOLK = [["walker1", "front1"], ["walker2", "front2"], ["walker3", "front3"]];
+export const STUDENTS = [["walker6", "front4"], ["walker7", "front5"], ["walker8", "front6"]];
 
 export const walkerSprites = (list) => [...new Set(list.flat())].concat("leg-left", "leg-right");
 
@@ -52,6 +65,9 @@ export function front(id, step) {
   const leg = (part, dx, late) => `<g class="lift" style="animation-duration:${step}s;animation-delay:${n(late ? -step / 2 : 0)}s"><use href="#leg-${part}" x="${dx}" y="-31.5"/></g>`;
   return `${shadow}${leg("left", -16, false)}${leg("right", -0.3, true)}<g class="nod" style="animation-duration:${n(step / 2)}s"><use href="#${id}" x="${-x}" y="${-y}"/></g>`;
 }
+
+/** How long a route takes on foot. Stops can carry a size, like in journey(). */
+export const walkTime = (route, step, size = 1) => route.slice(1).reduce((sum, [x, y, k = size], i) => sum + Math.hypot(x - route[i][0], y - route[i][1]) / ((k + (route[i][2] ?? size)) / 2), 0) / pace(step);
 
 /** Units a side walker covers per second, so the foot on the ground doesn't slide. */
 export const pace = (step) => (2 * LEG * Math.sin((SWING * Math.PI) / 180)) / (step / 2);

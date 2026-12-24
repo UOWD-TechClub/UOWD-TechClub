@@ -1,15 +1,16 @@
-// The university: the real building, with the path running in at the back and
-// out through the front doors, and students all around it.
+// The university: the real building, with students around it. The main path runs
+// past on the left, and the way from the front doors joins it.
 
-import { CROSSING, ROUND } from "../game/scene.mjs";
+import { ROUND } from "../game/scene.mjs";
+import { LEAVES as ARRIVE } from "./about.mjs";
 import { OPENINGS, PAINT, PLACES, SIGNS, building } from "./building.mjs";
-import { C, CELL, FLIP_CSS, FLIP_MOTION, W, image, n, poses, random, sprite, svg, text } from "./lib.mjs";
-import { FOLK, JOINS, PATH_CSS, PATH_MOTION, journey, pace, road, stroll, traveller, walkerSprites } from "./path.mjs";
+import { C, CELL, FLIP_CSS, FLIP_MOTION, W, image, logo, n, poses, random, sprite, svg } from "./lib.mjs";
+import { FOLK, JOINS, PATH_CSS, PATH_MOTION, STUDENTS, journey, road, stroll, traveller, walkTime, walkerSprites } from "./path.mjs";
 
-const H = 26 * CELL, INK = "#10183a", NAVY = "#0a1660", STREET = -1.05;
+const H = 28 * CELL, INK = "#10183a", NAVY = "#0a1660", STREET = -1.05;
 
 /** Where the picture is taken from, in the building's metres. The lens is kept level, so walls stay upright. */
-export const VIEW = { x: 90, y: -15.5, z: 6.8, yaw: 172.6, f: 700, x0: 390, y0: 404 };
+export const VIEW = { x: 90, y: -15.5, z: 6.8, yaw: 172.6, f: 700, x0: 430, y0: 404 };
 const turn = (VIEW.yaw * Math.PI) / 180, ahead = [Math.cos(turn), Math.sin(turn)];
 export function look([x, y, z]) {
   const dx = x - VIEW.x, dy = y - VIEW.y, away = dx * ahead[0] + dy * ahead[1];
@@ -19,15 +20,24 @@ const r1 = (v) => n(Math.round(v * 10) / 10), dot = (p) => { const [x, y] = look
 const shape = (pts) => `M${pts.map(dot).join("L")}Z`;
 /** How many pixels a metre takes up at a place. */
 const metre = (p) => VIEW.f / look(p)[2];
+/** The place on the ground that shows at a point of the picture. */
+function under(sx, sy, z = 0) {
+  const away = (VIEW.f * (VIEW.z - z)) / (sy - VIEW.y0), side = ((sx - VIEW.x0) * away) / VIEW.f;
+  return [VIEW.x + ahead[0] * away + ahead[1] * side, VIEW.y + ahead[1] * away - ahead[0] * side, z];
+}
+
+/** Glass is lighter where it mirrors the sky. */
+const SHEEN = { silver: ["#eef4f7", "#8194ab", 0], sky: ["#4b6590", "#7591bb", 1], slate: ["#41526e", "#5b6f90", 1] };
+const fill = (paint) => (SHEEN[paint] ? `url(#g-${paint})` : PAINT[paint]);
 
 /** Neighbouring surfaces of the same colour share one path. */
 function draw(faces) {
   const out = []; let last = null;
   for (const f of faces) {
-    const key = `${f.paint}|${f.line ?? "rule"}`, d = f.rules ? f.rules.map(([a, b]) => `M${dot(a)}L${dot(b)}`).join("") : shape(f.pts);
+    const key = `${f.paint}|${f.line ?? "rule"}|${f.alpha ?? 1}`, d = f.rules ? f.rules.map(([a, b]) => `M${dot(a)}L${dot(b)}`).join("") : shape(f.pts);
     if (last?.key === key) last.d += d; else out.push((last = { key, d, f }));
   }
-  return out.map(({ d, f }) => (f.rules ? `<path d="${d}" fill="none" stroke="${PAINT[f.paint]}" stroke-width=".6"/>` : `<path d="${d}" fill="${PAINT[f.paint]}"${f.line ? ` stroke="${INK}" stroke-width="${n(f.line * 1.25)}"` : ""}/>`)).join("");
+  return out.map(({ d, f }) => (f.rules ? `<path d="${d}" fill="none" stroke="${PAINT[f.paint]}" stroke-width="${f.paint.endsWith("Joint") ? 0.5 : 0.6}"/>` : `<path d="${d}" fill="${fill(f.paint)}"${f.alpha ? ` fill-opacity="${f.alpha}"` : ""}${f.line ? ` stroke="${INK}" stroke-width="${n(f.line * 1.25)}"` : ""}/>`)).join("");
 }
 
 /** Puts a flat drawing on a wall. The drawing is in metres, with y going down from \`z\`. */
@@ -44,11 +54,12 @@ function onWall({ on, u, z, out }, d, x = 0, y = 0, k = 1) {
 }
 
 /** The university's crest and name, as they hang on the building. */
-function sign(place, font) {
-  const put = (d, fill, x, y, k) => `<path d="${onWall(place, d, x, y, k)}" fill="${fill}"/>`;
+function sign(place, font, shade = "") {
+  const put = (d, colour, x, y, k) => `<path d="${onWall(place, d, x, y, k)}" fill="${colour}"/>`;
   const shield = "M0 0L1 .06L2 0V1.5C2 1.95 1.5 2.25 1 2.5C.5 2.25 0 1.95 0 1.5Z", flower = (x) => `M${x} .22L${x + 0.2} .4L${x + 0.12} .62H${x - 0.12}L${x - 0.2} .4Z`;
   let name = "";
   ["UNIVERSITY", "OF WOLLONGONG", "IN DUBAI"].forEach((line, i) => { let x = 2.35; for (const ch of line) { const [wide, d] = font.glyphs[ch]; if (d) name += onWall(place, d, x, 0.62 + i * 0.72, 0.00079); x += wide * 0.00079; } });
+  if (shade) return `<g fill-opacity=".5">${put(shield, shade)}<path d="${name}" fill="${shade}"/></g>`;
   return `${put(shield, INK, -0.09, -0.09, 1.09)}${put(shield, "#fff")}${put("M.14 .78H1.86V1.46C1.86 1.84 1.42 2.1 1 2.31C.58 2.1 .14 1.84 .14 1.46Z", "#1d2a4d")}${put(flower(0.45) + flower(1) + flower(1.55), "#1d2a4d")}${put("M.42 1.02L.95 1.12V1.72L.42 1.6ZM1.58 1.02L1.05 1.12V1.72L1.58 1.6Z", "#fff")}<path d="${name}" fill="#fff"/>`;
 }
 
@@ -65,82 +76,109 @@ const AUSTRALIA = `<path d="M0 0H40V20H0Z" fill="#012169"/><path d="M0 0L20 10M2
 // ---- The ground in front, in metres. The courtyard opens towards the south-east.
 const along = [0.857, -0.515], across = [0.515, 0.857], DOOR = [31.6, 0.3], MOUTH = [42.65, -7.2];
 const from = ([x, y], a, c, z = 0) => [x + along[0] * a + across[0] * c, y + along[1] * a + across[1] * c, z];
-const KERB = 580;
+const TOP = 2.6, TREAD = 0.42, STEPS = 7, FOOT = TOP + TREAD * STEPS, HALF = 3.7;
+
+// ---- The paths, in page pixels: the main one on the left, and the one from the
+// steps, which bends into it the way traffic joins a road.
+const MAIN = JOINS.campus, LANE = 24.5 * CELL, BEND = 5.5 * CELL, STEP = 0.72;
+const LANDING = [[370, 530], [489, 537], [499, 548], [499, 587], [475, 611], [352, 611], [352, 541]];
+const BRANCH = [[425, LANE], [BEND, LANE], [MAIN, LANE + BEND - MAIN]], TRUNK = [[MAIN, -CELL], [MAIN, H + CELL]];
+const GUIDES = [[[430, 545], [430, 557], [411, LANE], ...BRANCH.slice(1)], TRUNK];
 
 function ground() {
-  const rnd = random(5), steps = 7, top = 2.6, deep = 0.42, half = 3.7, out = [];
-  // Paving over the whole width, with joints running towards the horizon.
-  const joints = Array.from({ length: 41 }, (_, i) => { const x = i * 47 - 517, f = (440 - VIEW.y0) / (KERB - VIEW.y0); return `M${x} ${KERB}L${r1(VIEW.x0 + (x - VIEW.x0) * f)} 440`; }).join("") + [446, 453, 462, 474, 490, 511, 540].map((y) => `M0 ${y}H${W}`).join("");
-  out.push(`<path d="M0 440H${W}V${KERB}H0Z" fill="#dfe8fb"/><path d="${joints}" stroke="#c4d3f5" stroke-width="1" fill="none"/>`);
-  // Raised lawns either side of the steps.
-  const lawn = (pts) => { const low = pts.map(([x, y]) => [x, y, STREET]), high = pts.map(([x, y]) => [x, y, 0]); return `<path d="${shape(low)}" fill="#8ea3c9" stroke="${INK}" stroke-width="1.2"/><path d="${pts.slice(1).map((_, i) => shape([low[i], low[i + 1], high[i + 1], high[i]])).join("")}" fill="#b9c8e6" stroke="${INK}" stroke-width="1"/><path d="${shape(high)}" fill="#58b368" stroke="${INK}" stroke-width="1.2"/>`; };
-  out.push(lawn([[20, -62], [36, -56], [50.5, -31], [51.5, -13.6], [46, -10.4], [41.5, -10.2], [26, -36]]));
-  out.push(lawn([[53, -5.6], [55, 0.4], [46.5, 11], [18, 38], [-2, 60], [-2, 46], [42, 7.2], [44.6, -2.4]]));
-  // Tufts of grass.
-  const tufts = Array.from({ length: 34 }, () => { const u = rnd(), v = rnd(); return rnd() < 0.62 ? [30 + u * 20, -52 + u * 28 + v * 13 - 6, 0] : [16 + u * 30, 34 - u * 28 + v * 6, 0]; }).map((p) => { const [x, y] = look(p); return `M${r1(x)} ${r1(y)}l2 -4l2 4`; }).join("");
-  out.push(`<path d="${tufts}" fill="none" stroke="#2f8c4a" stroke-width="1.3"/>`);
-  // The courtyard floor, then the steps down to the street.
-  out.push(`<path d="${shape([from(DOOR, -0.6, -2.6), from(MOUTH, top, -half), from(MOUTH, top, half), from(DOOR, -0.6, 2.6)])}" fill="#f4f7ff" stroke="${NAVY}" stroke-width="2.4"/>`);
-  for (let i = 0; i < steps; i++) { const a = top + i * deep, z = (STREET * i) / steps, z2 = (STREET * (i + 1)) / steps; out.push(`<path d="${shape([from(MOUTH, a, -half, z), from(MOUTH, a, half, z), from(MOUTH, a, half, z2), from(MOUTH, a, -half, z2)])}" fill="#a9bbe3" stroke="${NAVY}" stroke-width="1"/><path d="${shape([from(MOUTH, a, -half, z2), from(MOUTH, a, half, z2), from(MOUTH, a + deep, half, z2), from(MOUTH, a + deep, -half, z2)])}" fill="#fff" stroke="${NAVY}" stroke-width="1"/>`); }
+  const rnd = random(5), out = [], left = 98, front = 23 * CELL;
+  // Paving with joints that run towards the horizon. It ends in loose tiles.
+  const joints = Array.from({ length: 41 }, (_, i) => { const x = i * 47 - 487, f = (440 - VIEW.y0) / (front - VIEW.y0); return `M${x} ${n(front)}L${r1(VIEW.x0 + (x - VIEW.x0) * f)} 440`; }).join("") + [446, 453, 462, 474, 490, 511].map((y) => `M${left} ${y}H${W}`).join("");
+  const tiles = []; for (const [row, share] of [[23, 0.8], [24, 0.42], [25, 0.14]]) for (let c = 6; c < 36; c++) if (rnd() < share) tiles.push(`M${n(c * CELL)} ${n(row * CELL)}h${CELL}v${CELL}h-${CELL}z`);
+  out.push(`<clipPath id="site"><path d="M${left} 0H${W}V${H}H${left}Z"/></clipPath><g clip-path="url(#site)"><path d="M${left} 440H${W}V${n(front)}H${left}Z${tiles.join("")}" fill="#dfe8fb"/><path d="${joints}" stroke="#c4d3f5" stroke-width="1" fill="none"/>`);
+  // Raised lawns either side of the steps, each with a stone edge.
+  const lawn = (pts) => {
+    const down = pts.map(([x, y]) => [x, y, STREET]), up = pts.map(([x, y]) => [x, y, 0]), wall = pts.slice(1).map((_, i) => [down[i], down[i + 1], up[i + 1], up[i]]), seams = [];
+    for (const [a, b, , d] of wall) { const k = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.6)); for (let j = 1; j < k; j++) { const x = a[0] + ((b[0] - a[0]) * j) / k, y = a[1] + ((b[1] - a[1]) * j) / k; seams.push(`M${dot([x, y, STREET])}L${dot([x, y, 0])}`); } }
+    return `<path d="${wall.map(shape).join("")}" fill="#c3d0ea" stroke="${INK}" stroke-width="1.1" stroke-linejoin="round"/><path d="${seams.join("")}" stroke="#94a6cf" stroke-width=".7" fill="none"/><path d="${shape(up)}" fill="#f3efe4" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  };
+  const west = [[100, 466], [100, 523.5], [352, 519.5], [371, 512], [396, 502]].map(([x, y]) => under(x, y)), east = [[53, -5.6], [55, 0.4], [46.5, 11], [18, 38], [-2, 60]];
+  out.push(lawn(west), lawn(east));
+  // Grass sits inside the stone edge.
+  const grass = [[[100, 460], [100, 519], [350, 515.2], [368, 508.5], [384, 502], [420, 480]], [[528, 525], [642, 529], [724, 505], [833, 463.5], [846, 459], [846, 446], [700, 470], [560, 505]]];
+  const turf = (pts) => `M${pts.map((p) => p.map(n).join(" ")).join("L")}Z`;
+  out.push(`<path d="${grass.map(turf).join("")}" fill="#58b368"/><clipPath id="turf"><path d="${grass.map(turf).join("")}"/></clipPath><g clip-path="url(#turf)"><path d="${Array.from({ length: 9 }, (_, i) => `M${100 + i * 90} 440L${20 + i * 112} 540H${76 + i * 112}L${145 + i * 90} 440Z`).join("")}" fill="#66c077"/></g>`);
+  const tufts = Array.from({ length: 40 }, () => { const west = rnd() < 0.6, x = west ? 104 + rnd() * 240 : 545 + rnd() * 270, y = west ? 497 + rnd() * 17 : 529 - Math.max(0, x - 640) * 0.31 - 3 - rnd() * 14; return `M${r1(x)} ${r1(y)}l1.6 -4 1.6 4 1.6 -4`; }).join("");
+  out.push(`<path d="${tufts}" fill="none" stroke="#2f8c4a" stroke-width="1.2"/></g>`);
+  return out.join("");
+}
+
+/** The courtyard floor with its guide line, and the steps with their handrails. */
+function steps() {
+  const out = [], drop = (i) => (STREET * i) / STEPS, bar = (d) => `<path d="${d}" fill="none" stroke="${NAVY}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#e8eefb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  out.push(`<path d="${shape([from(DOOR, -0.6, -2.6), from(MOUTH, TOP, -HALF), from(MOUTH, TOP, HALF), from(DOOR, -0.6, 2.6)])}" fill="#f4f7ff" stroke="${NAVY}" stroke-width="1.6"/>`);
+  const run = Math.hypot(MOUTH[0] - DOOR[0], MOUTH[1] - DOOR[1]) + TOP, lineTo = (a, c) => { const t = a / run, end = from(MOUTH, TOP, 0); return [DOOR[0] + (end[0] - DOOR[0]) * t + across[0] * c, DOOR[1] + (end[1] - DOOR[1]) * t + across[1] * c, 0]; };
+  out.push(`<path d="${Array.from({ length: 11 }, (_, i) => { const a = 0.8 + i * 1.35, half = 2.6 + ((HALF - 2.6) * a) / run - 0.12; return `M${dot(lineTo(a, -half))}L${dot(lineTo(a, half))}`; }).join("")}" stroke="#d5e0fc" stroke-width="1" fill="none"/><path d="${Array.from({ length: 9 }, (_, i) => shape([lineTo(1 + i * 1.6, -0.14), lineTo(1.9 + i * 1.6, -0.14), lineTo(1.9 + i * 1.6, 0.14), lineTo(1 + i * 1.6, 0.14)])).join("")}" fill="${C.cobalt}"/>`);
+  for (let i = 0; i < STEPS; i++) {
+    const a = TOP + i * TREAD, z = drop(i), z2 = drop(i + 1);
+    out.push(`<path d="${shape([from(MOUTH, a, -HALF, z), from(MOUTH, a, HALF, z), from(MOUTH, a, HALF, z2), from(MOUTH, a, -HALF, z2)])}" fill="#8fa5d8" stroke="${NAVY}" stroke-width=".9"/><path d="${shape([from(MOUTH, a, -HALF, z2), from(MOUTH, a, HALF, z2), from(MOUTH, a + TREAD, HALF, z2), from(MOUTH, a + TREAD, -HALF, z2)])}" fill="${i % 2 ? "#eef3ff" : "#fff"}" stroke="${NAVY}" stroke-width=".9"/>`);
+  }
+  // Low stone walls close the steps off at both ends.
+  for (const c of [-HALF - 0.3, HALF]) out.push(`<path d="${shape([from(MOUTH, TOP - 0.1, c, 0.12), from(MOUTH, FOOT + 0.1, c, STREET + 0.12), from(MOUTH, FOOT + 0.1, c, STREET), from(MOUTH, TOP - 0.1, c, STREET)])}" fill="#c3d0ea" stroke="${NAVY}" stroke-width="1"/><path d="${shape([from(MOUTH, FOOT + 0.1, c, STREET + 0.12), from(MOUTH, FOOT + 0.1, c + 0.3, STREET + 0.12), from(MOUTH, FOOT + 0.1, c + 0.3, STREET), from(MOUTH, FOOT + 0.1, c, STREET)])}" fill="#c3d0ea" stroke="${NAVY}" stroke-width="1"/><path d="${shape([from(MOUTH, TOP - 0.1, c, 0.12), from(MOUTH, TOP - 0.1, c + 0.3, 0.12), from(MOUTH, FOOT + 0.1, c + 0.3, STREET + 0.12), from(MOUTH, FOOT + 0.1, c, STREET + 0.12)])}" fill="#fffdf6" stroke="${NAVY}" stroke-width="1"/>`);
+  for (const c of [-HALF + 0.15, HALF - 0.15]) {
+    const at = (a, z) => dot(from(MOUTH, a, c, z)), posts = [[TOP - 0.3, 0], [(TOP + FOOT) / 2, STREET / 2], [FOOT + 0.1, STREET]];
+    out.push(bar(`M${at(TOP - 0.9, 0.95)}L${at(TOP - 0.3, 0.95)}L${at(FOOT + 0.1, STREET + 0.95)}L${at(FOOT + 0.7, STREET + 0.95)}`), bar(posts.map(([a, z]) => `M${at(a, z)}L${at(a, z + 0.95)}`).join("")));
+  }
   return out.join("");
 }
 
 export function renderCampus({ art, fonts }) {
-  const at = JOINS.campus, foot = look(from(MOUTH, 5.6, 0, STREET)), door = look([...DOOR, 0]);
+  const foot = look(from(MOUTH, FOOT, 0, STREET)), mouth = look(from(MOUTH, TOP, 0)), door = look([...DOOR, 0]), man = (p) => (metre(p) * 1.8) / 100;
   /** Things that stand on the ground, sorted so nearer ones cover the ones behind. */
   const things = [], add = (p, body) => things.push({ away: look(p)[2], body });
-  const stand = (id, x, y, z, high, extra = {}) => { const p = [x, y, z], [sx, sy] = look(p), k = (metre(p) * high) / art[id].h; add(p, `<ellipse cx="${r1(sx)}" cy="${r1(sy - 1)}" rx="${r1(art[id].w * k * 0.42)}" ry="${r1(Math.max(2, art[id].w * k * 0.07))}" fill="${NAVY}" fill-opacity=".3"/>${sprite(id, art[id], sx, sy, k, extra)}`); };
-  const sway = (id, x, y, z, high, late) => { const [sx, sy] = look([x, y, z]); stand(id, x, y, z, high, { cls: "sway", style: `transform-origin:${r1(sx)}px ${r1(sy)}px;animation-delay:-${late}s` }); };
-  const people = (id, x, y, z, high, every, flip = false) => { const p = [x, y, z], [sx, sy] = look(p), k = (metre(p) * high) / art[`${id}-a`].h; add(p, `<ellipse cx="${r1(sx)}" cy="${r1(sy - 1)}" rx="${r1(art[`${id}-a`].w * k * 0.42)}" ry="2.6" fill="${NAVY}" fill-opacity=".3"/>${poses(id, art, sx, sy, k, { every, flip })}`); };
+  const shadow = (x, y, rx, ry) => `<ellipse cx="${r1(x)}" cy="${r1(y - 1)}" rx="${r1(rx)}" ry="${r1(ry)}" fill="${NAVY}" fill-opacity=".3"/>`;
+  const stand = (id, p, high, extra = {}) => { const [x, y] = look(p), k = (metre(p) * high) / art[id].h; add(p, `${shadow(x, y, art[id].w * k * 0.42, Math.max(2, art[id].w * k * 0.07))}${sprite(id, art[id], x, y, k, extra)}`); };
+  const sway = (id, p, high, late) => { const [x, y] = look(p); stand(id, p, high, { cls: "sway", style: `transform-origin:${r1(x)}px ${r1(y)}px;animation-delay:-${n(late)}s` }); };
+  const people = (id, p, high, every, flip = false) => { const [x, y] = look(p), k = (metre(p) * high) / art[`${id}-a`].h; add(p, `${shadow(x, y, art[`${id}-a`].w * k * 0.42, 2.6)}${poses(id, art, x, y, k, { every, flip })}`); };
 
-  PLACES.trees.forEach(([x, y], i) => sway("streettree", x, y, 0, 5.2, i * 0.7));
-  sway("streettree", 34, -40, 0, 5.2, 1.9); stand("totem", ...PLACES.totem, 0, 4.2);
-  for (const [i, [x, y]] of [[22, 36.5], [12.5, 45.5], [2, 56]].entries()) sway("fanpalm", x, y, 0, 9.5, i * 0.9);
-  stand("planter", 52.6, 9, STREET, 4); stand("planter", 43.5, 18.4, STREET, 4); stand("flowers", 39, -37.5, 0, 1.5); stand("flowers", 48.4, -14.4, 0, 1.4); stand("flowers", 51, 0.4, 0, 1.4); stand("flowers", 34, 21, 0, 1.6);
-  stand("roo1", 46.6, 7.4, 0, 2.7); stand("roo2", 41.6, 13, 0, 2.3);
-  people("friends", 49.2, -23.6, 0, 1.55, 2.6); people("reader", 46.4, -30.4, 0, 1.5, 3.4); people("five", 53.6, -24.5, STREET, 1.95, 1.7); people("selfie", 54.6, -3.2, STREET, 1.9, 2.3); people("coffee", 53.4, 4.6, STREET, 1.95, 1.5);
+  PLACES.trees.forEach(([x, y], i) => sway("streettree", [x, y, 0], 5.2, i * 0.7));
+  stand("totem", [...PLACES.totem, 0], 4.2); [[826, 463], [800, 470]].forEach(([x, y], i) => sway("fanpalm", under(x, y), 8.6, i * 0.9));
+  stand("planter", [52.6, 9, STREET], 4); stand("planter", [43.5, 18.4, STREET], 4); stand("flowers", under(128, 508), 1.4); stand("flowers", under(352, 508), 1.4); stand("flowers", [51, 0.4, 0], 1.4); stand("flowers", [34, 21, 0], 1.6);
+  stand("roo1", [46.6, 7.4, 0], 2.7); stand("roo2", [41.6, 13, 0], 2.3);
+  people("reader", under(196, 515), 1.5, 3.4); people("friends", under(268, 515), 1.55, 2.6); people("selfie", under(560, 568, STREET), 1.9, 2.3); people("five", under(660, 566, STREET), 1.9, 1.7); people("coffee", under(806, 562, STREET), 1.95, 1.5);
   add([51, -4.4, 0], flag("uae", PLACES.poles[0], UAE)); add([48.4, -0.9, 0], flag("aus", PLACES.poles[1], AUSTRALIA));
 
-  // Two students wander along the front, and one crosses it on a scooter.
-  const lane = (x) => [look([x, -40, STREET]), look([x, 14, STREET])], walks = [[56, "walker4", 0.72, -9], [57.4, "walker5", 0.8, -31]].map(([x, id, step, begin]) => { const [a, b] = lane(x), size = (metre([x, -12, STREET]) * 1.85) / 100, s = stroll({ id, step, begin, size, from: [-24, a[1]], to: [W + 24, b[1]] }); add([x, -12, STREET], s.body); return s; });
-  const ride = look([58.6, -12, STREET])[1], rideSize = (metre([58.6, -12, STREET]) * 2.05) / art["scooter-a"].h;
-  add([58.6, -12, STREET], `<g class="ride"><ellipse cx="0" cy="-1" rx="15" ry="2.6" fill="${NAVY}" fill-opacity=".3"/>${poses("scooter", art, 0, 0, rideSize, { every: 0.9 })}</g>`);
+  // Someone strolls along the front, and someone rides a scooter up and down.
+  const lane = 588, walk = stroll({ id: "walker4", step: STEP, begin: -9, size: (metre(under(0, lane, STREET)) * 1.85) / 100, from: [530, lane], to: [W + 30, lane] }); add(under(600, lane, STREET), walk.body);
+  const ride = 612, size = (metre(under(0, ride, STREET)) * 2.05) / art["scooter-a"].h, riding = (x, turn) => `transform:translate(${n(x)}px,${ride}px) scaleX(${turn})`;
+  add(under(600, ride, STREET), `<g class="ride">${shadow(0, 0, 16, 2.6)}${poses("scooter", art, 0, 0, size, { every: 0.9 })}</g>`);
 
-  // The three on the path go in at the back and come out of the front doors.
-  const small = (metre([...DOOR, 0]) * 1.8) / 100, mouth = look(from(MOUTH, 2.6, 0)), way = [[JOINS.about, 0, 0.4], [JOINS.about, 190, 0.4], [door[0], door[1], small], [mouth[0], mouth[1], (metre(from(MOUTH, 2.6, 0)) * 1.8) / 100], [foot[0], foot[1], (metre(from(MOUTH, 5.6, 0, STREET)) * 1.8) / 100], [at, KERB, 0.4], [at, H + 42, 0.4]];
-  const cost = way.slice(1).map((b, i) => Math.hypot(b[0] - way[i][0], b[1] - way[i][1]) / ((b[2] + way[i][2]) / 2)), whole = cost.reduce((a, b) => a + b, 0), seconds = whole / pace(0.72), out = (cost[0] + cost[1]) / whole;
-  const trio = (name) => FOLK.map((who, i) => traveller(name, who, 1, 0.72, n(CROSSING + i * 14 - ROUND))).join("");
+  // Three walk down the main path. Three more come out of the doors and join it between them.
+  const down = [[MAIN, 0], [MAIN, H], [MAIN, H + 42]], downTime = walkTime(down, STEP, 0.4), leave = ARRIVE + walkTime(down.slice(0, 2), STEP, 0.4);
+  const out = [[door[0], door[1], man([...DOOR, 0])], [mouth[0], mouth[1], man(from(MOUTH, TOP, 0))], [foot[0], foot[1], man(from(MOUTH, FOOT, 0, STREET))], [432, 562, 0.36], [412, LANE + 8, 0.38], [BEND, LANE + 8, 0.4], [MAIN, LANE + BEND - MAIN + 8, 0.4], [MAIN, H, 0.4], [MAIN, H + 42, 0.4]], outTime = walkTime(out, STEP), start = leave + 7 - walkTime(out.slice(0, -1), STEP);
+  const trio = (name, folk, size, begin) => folk.map((who, i) => traveller(name, who, size, STEP, n(begin + i * 14 - ROUND * 2))).join("");
 
-  const names = [...new Set([...walkerSprites(FOLK), "walker4", "walker5", ...["friends", "reader", "scooter", "five", "selfie", "coffee"].flatMap((p) => [`${p}-a`, `${p}-b`]), "planter", "fanpalm", "streettree", "flowers", "totem", "roo1", "roo2"])];
+  const names = [...new Set([...walkerSprites([...FOLK, ...STUDENTS]), "walker4", ...["friends", "reader", "scooter", "five", "selfie", "coffee"].flatMap((p) => [`${p}-a`, `${p}-b`]), "planter", "fanpalm", "streettree", "flowers", "totem", "roo1", "roo2", "lamp", "bench"])];
   const rnd = random(77), cells = Array.from({ length: 26 }, () => [Math.floor(rnd() * 36), Math.floor(rnd() * 17), rnd()]);
-  const cloud = (x, y, k, late, wide) => `<g class="cloud" style="animation-duration:${wide}s;animation-delay:-${late}s"><path transform="translate(${x} ${y}) scale(${k})" d="M0 24H12V12H24V0H60V8H72V16H92V24H104V36H0Z" fill="#e3edff"/></g>`;
-  const faces = building(VIEW.z), panes = (...paints) => faces.filter((f) => f.pts && paints.includes(f.paint)).map((f) => shape(f.pts)).join("");
-  const lines = `${Array.from({ length: 36 }, (_, i) => `M${n(i * CELL)} 0V${H}`).join("")}${Array.from({ length: 26 }, (_, i) => `M0 ${n(i * CELL)}H${W}`).join("")}`;
+  const cloud = (y, k, late, wide) => `<g class="cloud" style="animation-duration:${wide}s;animation-delay:-${late}s"><path transform="translate(0 ${y}) scale(${k})" d="M0 24H12V12H24V0H60V8H72V16H92V24H104V36H0Z" fill="#e3edff"/></g>`;
+  const faces = building(VIEW.z), panes = (...paints) => faces.filter((f) => f.pts && !f.alpha && paints.includes(f.paint)).map((f) => shape(f.pts)).join("");
+  const lines = `${Array.from({ length: 36 }, (_, i) => `M${n(i * CELL)} 0V${H}`).join("")}${Array.from({ length: 28 }, (_, i) => `M0 ${n(i * CELL)}H${W}`).join("")}`;
+  const beside = (id, x, y, k) => `${shadow(x, y, art[id].w * k * 0.45, 3)}${sprite(id, art[id], x, y, k)}`;
 
   return {
-    leaves: CROSSING + seconds * (1 - cost.at(-1) / whole * (42 / (H + 42 - KERB))),
+    leaves: leave,
     picture: svg({
       w: W, h: H,
       title: "The University of Wollongong in Dubai: the campus building in Dubai Knowledge Park, with students walking, reading and riding around it.",
-      css: `${FLIP_CSS}${PATH_CSS}${walks.map((w) => w.css).join("")}.ride{transform:translate(250px,${r1(ride)}px)}.glow,.bird{opacity:0}`,
-      motion: `${FLIP_MOTION}${PATH_MOTION}${walks.map((w) => w.motion).join("")}${journey("goin", way, ROUND, seconds / ROUND, [0, out])}${journey("comeout", way, ROUND, seconds / ROUND, [out, 1])}
-@keyframes ride{0%{transform:translate(-60px,${r1(ride)}px)}38%,100%{transform:translate(${W + 60}px,${r1(ride)}px)}}.ride{animation:ride 21s linear -4s infinite}
+      css: `${FLIP_CSS}${PATH_CSS}${walk.css}.ride{${riding(560, 1)}}`,
+      motion: `${FLIP_MOTION}${PATH_MOTION}${walk.motion}${journey("pass", down, ROUND, downTime / ROUND)}${journey("leave", out, ROUND, outTime / ROUND)}
+@keyframes ride{0%{${riding(W + 40, -1)}}42%{${riding(536, -1)}}42.1%{${riding(536, 1)}}84%,100%{${riding(W + 40, 1)}}}.ride{animation:ride 19s linear -4s infinite}
 @keyframes wave{0%,100%{transform:translateY(calc(var(--a)*-1))}50%{transform:translateY(var(--a))}}.wave{animation:wave 1.3s ease-in-out infinite}
 @keyframes sway{0%,100%{transform:rotate(-1.3deg)}50%{transform:rotate(1.5deg)}}.sway{animation:sway 3.4s ease-in-out infinite}
 @keyframes cloud{0%{transform:translateX(-160px)}100%{transform:translateX(${W + 60}px)}}.cloud{animation:cloud 70s linear infinite}
 @keyframes sheen{0%{transform:translateX(-420px)}100%{transform:translateX(${W}px)}}.sheen{animation:sheen 17s linear infinite}
-@keyframes glow{0%,30%{opacity:0}34%,78%{opacity:1}82%,100%{opacity:0}}.glow{animation:glow 11s linear infinite}
-@keyframes cell{0%,100%{opacity:.25}50%{opacity:1}}.cell{animation:cell 5s ease-in-out infinite}
-@keyframes bird{0%{opacity:1;transform:translate(-40px,30px)}60%,100%{opacity:1;transform:translate(${W + 60}px,-20px)}}.bird{animation:bird 24s linear infinite}
-@keyframes flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.5)}}.flap{animation:flap .5s ease-in-out infinite}`,
-      defs: `${names.map((id) => image(id, art[id])).join("")}<clipPath id="panes"><path d="${panes("sky", "silver", "slate")}"/></clipPath><clipPath id="open"><path d="${OPENINGS.map(shape).join("")}${panes("slate")}"/></clipPath>`,
+@keyframes cell{0%,100%{opacity:.25}50%{opacity:1}}.cell{animation:cell 5s ease-in-out infinite}`,
+      defs: `${names.map((id) => image(id, art[id])).join("")}${Object.entries(SHEEN).map(([id, [a, b, down]]) => `<linearGradient id="g-${id}" x1="0" y1="0" x2="${1 - down}" y2="${down || 0.25}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join("")}<clipPath id="panes"><path d="${panes("sky", "silver", "slate")}"/></clipPath><clipPath id="open"><path d="${OPENINGS.map(shape).join("")}${panes("slate")}"/></clipPath>`,
       body: `<rect width="${W}" height="${H}" fill="#fff"/><path d="${lines}" stroke="${C.line}" stroke-width="1.1"/>${cells.map(([x, y, k]) => `<rect class="cell" style="animation-delay:-${n(k * 5)}s" x="${n(x * CELL)}" y="${n(y * CELL)}" width="${CELL}" height="${CELL}" fill="${k < 0.4 ? "#d9f1fd" : C.pale}"/>`).join("")}
-${cloud(0, 46, 1, 8, 74)}${cloud(0, 150, 0.8, 52, 90)}${cloud(0, 250, 0.7, 30, 82)}${road([[JOINS.about, -CELL], [JOINS.about, 230]])}${trio("goin")}
-${[0, 1, 2].map((i) => `<g class="bird" style="animation-delay:${n(i * 0.7 - 9)}s"><path class="flap" style="animation-delay:-${i * 0.17}s" d="M0 0L6 4L12 0" transform="translate(${i * -26} ${40 + i * 13})" fill="none" stroke="${NAVY}" stroke-width="2"/></g>`).join("")}
-${ground()}<g stroke-linejoin="round">${draw(faces)}</g>
-<g clip-path="url(#open)"><g clip-path="url(#panes)"><g class="sheen"><path d="M0 40L150 40L20 520H-130ZM190 40H226L96 520H60Z" fill="#fff" fill-opacity=".16"/></g></g></g>${SIGNS.map((s) => sign(s, fonts.sign)).join("")}
-${road([[at, foot[1] + 3], [at, H + CELL]])}<path d="M0 ${KERB}H${n(at - 39)}V${KERB + 17}H0ZM${n(at + 39)} ${KERB}H${W}V${KERB + 17}H${n(at + 39)}Z" fill="${C.cobalt}" stroke="${NAVY}" stroke-width="2.5"/>${text(fonts.mono, "UNIVERSITY OF WOLLONGONG IN DUBAI", 22, KERB + 13, 12.5, { fill: "#fff" })}
-${things.sort((a, b) => b.away - a.away).map((t) => t.body).join("\n")}${trio("comeout")}`,
+${cloud(46, 1, 8, 74)}${cloud(150, 0.8, 52, 90)}${cloud(250, 0.7, 30, 82)}${ground()}<g stroke-linejoin="round">${draw(faces)}</g>
+<g clip-path="url(#open)"><g clip-path="url(#panes)">${sign({ ...SIGNS[0], u: SIGNS[0].u + 1.1, z: SIGNS[0].z - 0.9 }, fonts.sign, "#0c1428")}<g class="sheen"><path d="M0 40L150 40L20 520H-130ZM190 40H226L96 520H60Z" fill="#fff" fill-opacity=".16"/></g></g></g>${SIGNS.map((s) => sign(s, fonts.sign)).join("")}
+${road([BRANCH, TRUNK], 1, [LANDING], GUIDES)}${logo(441, 566, 46, "#b9ccfa")}${steps()}
+${things.sort((a, b) => b.away - a.away).map((t) => t.body).join("\n")}${beside("lamp", 214, 652, 0.55)}${beside("bench", 274, 652, 0.5)}${beside("lamp", 334, 652, 0.55)}${trio("leave", STUDENTS, 1, start)}${trio("pass", FOLK, 0.4, ARRIVE)}`,
     }),
   };
 }

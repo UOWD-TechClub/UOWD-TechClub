@@ -4,16 +4,19 @@
 import { CROSSING, ROUND } from "../game/scene.mjs";
 import { BILLBOARD_ART, BILLBOARD_CSS, BILLBOARD_MOTION, billboard } from "./billboard.mjs";
 import { C, CELL, W, chamfer, image, logo, n, random, sprite, svg, text, textWidth } from "./lib.mjs";
-import { FOLK, JOINS, PATH_CSS, PATH_MOTION, journey, pace, road, traveller, walkerSprites } from "./path.mjs";
+import { FOLK, JOINS, PATH_CSS, PATH_MOTION, journey, road, traveller, walkTime, walkerSprites } from "./path.mjs";
 
-const H = 18 * CELL, NAVY = "#0a1660";
+const H = 16 * CELL, NAVY = "#0a1660";
 const cell = (v) => v * CELL;
 
 /** The dialogue box, in whole grid cells. */
 const BOX = { x: cell(5), y: cell(5), w: cell(30), h: cell(8) };
 
-const ROUTE = [[JOINS.hq, -CELL], [JOINS.hq, cell(2.5)], [cell(2.5), cell(2.5)], [cell(2.5), cell(15.5)], [JOINS.about, cell(15.5)], [JOINS.about, H + CELL]];
+const ROUTE = [[JOINS.hq, -CELL], [JOINS.hq, cell(2.5)], [JOINS.about, cell(2.5)], [JOINS.about, H + CELL]];
 const SIZE = 0.4, STEP = 0.72;
+const WALK = [[JOINS.hq, 0], [JOINS.hq, cell(2.5) + 8], [JOINS.about, cell(2.5) + 8], [JOINS.about, H], [JOINS.about, H + 42]];
+/** When the first walker crosses into the next picture. */
+export const LEAVES = CROSSING + walkTime(WALK.slice(0, -1), STEP, SIZE);
 
 const MENU = [
   ["LEARN", "Workshops led by members,", "from first code to full-stack."],
@@ -25,16 +28,16 @@ const MENU = [
 function ground() {
   const rnd = random(23), solid = [], loose = [];
   const near = (c, x) => Math.abs((c + 0.5) * CELL - x) < 2.6 * CELL;
-  for (const [row, share] of [[0, 0.16], [1, 0.55], [16, 0.55], [17, 0.16]]) for (let c = 0; c < 36; c++) {
+  for (const [row, share] of [[0, 0.16], [1, 0.55], [14, 0.55], [15, 0.16]]) for (let c = 0; c < 36; c++) {
     if (near(c, row < 9 ? JOINS.hq : JOINS.about)) continue;
     const r = rnd(); if (r < share) solid.push([c, row]); else if (r < share + 0.12) loose.push([c, row]);
   }
   const box = ([c, r]) => `M${n(cell(c))} ${n(cell(r))}h${CELL}v${CELL}h-${CELL}z`;
   const lines = (from, to) => `${Array.from({ length: 36 }, (_, i) => `M${n(cell(i))} ${n(from)}V${n(to)}`).join("")}${Array.from({ length: Math.round((to - from) / CELL) + 1 }, (_, i) => `M0 ${n(from + i * CELL)}H${W}`).join("")}`;
-  const glint = Array.from({ length: 12 }, () => [Math.floor(rnd() * 36), 2 + Math.floor(rnd() * 14)]);
+  const glint = Array.from({ length: 12 }, () => [Math.floor(rnd() * 36), 2 + Math.floor(rnd() * 12)]);
   return `<rect width="${W}" height="${H}" fill="#fff"/><path d="${lines(0, H)}" stroke="${C.line}" stroke-width="1.1"/>
-<path d="M0 ${cell(2)}H${W}V${cell(16)}H0Z${solid.map(box).join("")}" fill="${C.cobalt}"/>${loose.map((p) => `<path class="loose" style="animation-delay:-${n(rnd() * 6)}s" d="${box(p)}" fill="${C.cobalt}"/>`).join("")}
-${glint.map((p) => `<path class="glint" style="animation-delay:-${n(rnd() * 7)}s" d="${box(p)}" fill="#3f6bea"/>`).join("")}<path d="${lines(cell(2), cell(16))}" stroke="#fff" stroke-opacity=".14" stroke-width="1.1"/>`;
+<path d="M0 ${cell(2)}H${W}V${cell(14)}H0Z${solid.map(box).join("")}" fill="${C.cobalt}"/>${loose.map((p) => `<path class="loose" style="animation-delay:-${n(rnd() * 6)}s" d="${box(p)}" fill="${C.cobalt}"/>`).join("")}
+${glint.map((p) => `<path class="glint" style="animation-delay:-${n(rnd() * 7)}s" d="${box(p)}" fill="#3f6bea"/>`).join("")}<path d="${lines(cell(2), cell(14))}" stroke="#fff" stroke-opacity=".14" stroke-width="1.1"/>`;
 }
 
 /** The flag is cut into strips that rise and fall one after another. */
@@ -65,13 +68,12 @@ export function renderAbout({ art, fonts }) {
 
   const stop = (id, x, y, s, extra) => `<ellipse cx="${x + 3}" cy="${y - 2}" rx="${n(art[id].w * s * 0.48)}" ry="4.5" fill="${NAVY}" fill-opacity=".35"/>${sprite(id, art[id], x, y, s, extra)}`;
   const names = ["hero-a", "hero-b", "hero-c", ...BILLBOARD_ART, "lamp", "palm", "bench", "tree", "bush", "cat", ...walkerSprites(FOLK)];
-  const walk = ROUTE.map(([x, y], i) => [x, i === 0 ? 0 : i === ROUTE.length - 1 ? H + 42 : y + 8]);
 
   return svg({
     w: W, h: H,
     title: "About UTC. A club run by students, for builders. Learn: workshops led by members, from first code to full-stack. Build: hackathons and team projects that ship. Connect: meetups and talks with members and industry.",
     css: `${PATH_CSS}${BILLBOARD_CSS}.say,.wink,.mark,.pick,.glint{opacity:0}.first{opacity:1}`,
-    motion: `${PATH_MOTION}${BILLBOARD_MOTION}${journey("trip", walk, ROUND, 1)}
+    motion: `${PATH_MOTION}${BILLBOARD_MOTION}${journey("trip", WALK, ROUND, walkTime(WALK, STEP, SIZE) / ROUND)}
 @keyframes loose{0%,45%{opacity:1}55%,90%{opacity:0}100%{opacity:1}}.loose{animation:loose 5s linear infinite}
 @keyframes glint{0%,100%{opacity:0}45%,55%{opacity:.8}}.glint{animation:glint 6s linear infinite}
 @keyframes wave{0%,100%{transform:translateY(calc(var(--a)*-1))}50%{transform:translateY(var(--a))}}.wave{animation:wave 1.5s ease-in-out infinite}
@@ -99,7 +101,7 @@ ${FOLK.map((who, i) => traveller("trip", who, SIZE, STEP, n(CROSSING + i * 14 - 
 ${text(head, "A CLUB RUN BY STUDENTS,", tx, line1, size)}${text(head, "FOR BUILDERS", tx, line2, size)}<rect class="cursor" x="${n(tx + textWidth(head, "FOR BUILDERS", size) + 5)}" y="${line2 - 4}" width="20" height="5" fill="${C.cobalt}"/>
 ${word("A CLUB RUN BY ", "STUDENTS", line1, 0)}${word("FOR ", "BUILDERS", line2, 1)}
 ${menu}<path d="M${tx + 113} ${BOX.y + 98}V${BOX.y + BOX.h - 18}" stroke="${C.sky}" stroke-width="2.5"/>
-<path class="hop" d="M${BOX.x + BOX.w - 40} ${BOX.y + BOX.h - 26}h18l-9 10z" fill="${C.cobalt}"/>
-${stop("tree", cell(34.2), cell(17.4), 0.76)}${stop("bush", cell(31.3), cell(17.5), 0.62, { cls: "rustle", style: `transform-origin:${cell(31.3)}px ${cell(17.5)}px` })}${stop("cat", cell(27.6), cell(17.4), 0.46, { cls: "purr", style: `transform-origin:${cell(27.6)}px ${cell(17.4)}px` })}`,
+<path class="hop" d="M${BOX.x + BOX.w - 78} ${BOX.y + BOX.h - 26}h18l-9 10z" fill="${C.cobalt}"/>
+${stop("tree", cell(34.3), cell(15.5), 0.6)}${stop("bush", cell(31.6), cell(15.6), 0.6, { cls: "rustle", style: `transform-origin:${cell(31.6)}px ${cell(15.6)}px` })}${stop("cat", cell(27.8), cell(15.5), 0.44, { cls: "purr", style: `transform-origin:${cell(27.8)}px ${cell(15.5)}px` })}`,
   });
 }
